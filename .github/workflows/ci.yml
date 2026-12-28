@@ -24,6 +24,12 @@ jobs:
         working-directory: codedex-infra
       - run: scripts/test.sh
         working-directory: codedex-infra
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Test the pages in a browser
+        run: npm ci && npm run test:e2e
+        working-directory: CodeDexFrontend
       - if: failure()
         run: docker compose logs --tail 200
         working-directory: codedex-infra
