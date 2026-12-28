@@ -6,6 +6,7 @@ Each service has its own repository. This one explains how they fit together and
 
 | Repository | What it does | Port |
 |---|---|---|
+| [codedex-auth-service](https://github.com/vdroid1331/codedex-auth-service) | Accounts, logins and permissions (TypeScript, Fastify, MongoDB) | 3004 |
 | [code-dex-problem-service](https://github.com/vdroid1331/code-dex-problem-service) | Problems and their test cases (Express, MongoDB) | 3000 |
 | [codedex-submission-service](https://github.com/vdroid1331/codedex-submission-service) | Accepts submissions, saves verdicts (Fastify, MongoDB) | 3001 |
 | [code-dex-evaluator-service](https://github.com/vdroid1331/code-dex-evaluator-service) | Runs code in Docker containers (TypeScript, Express) | 3002 |
@@ -29,6 +30,12 @@ Progress uses pub/sub because losing an update doesn't matter. Submissions and v
 
 Every request gets an id at the gateway. It travels along with the submission, and every service logs it as `requestId`, so one submission can be followed through all of them.
 
+## Who may do what
+
+The auth service signs an access token that lists the user's permissions, for 15 minutes. Every service checks it with the public key, so getting past the gateway doesn't help anyone. If a token has to be refused earlier, such as after a suspension, the auth service writes that to Redis, where the others look.
+
+Services call each other with tokens of their own, which last a minute and work for one service. The gateway doesn't route those addresses.
+
 ## Running it
 
 You need Docker, Git and OpenSSL.
@@ -40,25 +47,32 @@ cd codedex-infra
 docker compose up --build
 ```
 
-Then open http://localhost:8080. `setup.sh` clones the other repositories next to this one and makes a `.env` with a new key. The first start adds 13 sample problems, and downloads about 3 GB of compiler images in the background: the first submission in each language waits for its image.
+Then open http://localhost:8080. `setup.sh` clones the other repositories next to this one and makes a `.env` with new keys. After an update, run it again: it adds what is new and changes nothing else. The first start adds 13 sample problems, and downloads about 3 GB of compiler images in the background: the first submission in each language waits for its image.
+
+To run or submit code, create an account. The email with the link doesn't leave your computer: open it at http://localhost:8025. This makes you an admin, once you turn on two-factor login in the settings:
+
+```bash
+docker compose exec auth node dist/cli.js roles you@example.com super-admin
+```
 
 If a port is taken, change it in `.env`. All ports are only open to your own computer.
 
 | Address | What |
 |---|---|
 | http://localhost:8080 | The app, through the gateway |
+| http://localhost:8025 | Emails |
 | http://localhost:3002/ui | Queue dashboard |
-| http://localhost:3000/health to 3003 | What each service depends on, and whether it works |
+| http://localhost:3000/health to 3004 | What each service depends on, and whether it works |
 
 ### Working on a service
 
 1. Start everything, then stop the one you are working on, such as `docker compose stop problem`.
-2. You need Node.js 24. In its folder, run `npm install`, copy `.env.example` to `.env` and fill it in. `INTERNAL_API_KEY` is the one in this folder's `.env`. From outside the containers, MongoDB is on port 27018 and Redis on 6380.
+2. You need Node.js 24. In its folder, run `npm install`, copy `.env.example` to `.env` and fill it in. `INTERNAL_API_KEY` and `AUTH_SECRET` are the ones in this folder's `.env`. From outside the containers, MongoDB is on port 27018 and Redis on 6380.
 3. Start it with `npm run dev` (problem service and frontend) or `npm start` (the others).
 
 Containers can't reach a service that runs outside of them, so to work on the problem service, run the submission service and the evaluator outside as well. For the socket service, run the submission service outside.
 
 ## Tests
 
-- `./scripts/test.sh` tests the running system: the gateway, 29 programs with known verdicts, Run, the reference solutions of all sample problems in every language, and a submission during which it kills the evaluator.
-- Every repository has a linter: `npm run lint`. The problem, submission and evaluator services and codedex-shared also have unit tests: `npm test`.
+- `./scripts/test.sh` tests the running system: the gateway, an account from the email to logging out, every role on every protected endpoint, 29 programs with known verdicts, Run, the reference solutions of all sample problems in every language, and a submission during which it kills the evaluator.
+- Every repository has a linter: `npm run lint`. All but the frontend also have unit tests: `npm test`.

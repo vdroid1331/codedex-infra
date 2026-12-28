@@ -1,5 +1,5 @@
 #!/bin/sh
-# Clones the other repositories next to this one and makes a .env.
+# Clones the other repositories next to this one and makes a .env with new keys.
 # Leaves everything that is already there alone, so it is safe to run again.
 set -eu
 
@@ -15,6 +15,7 @@ clone() {
     fi
 }
 
+clone codedex-auth-service
 clone code-dex-problem-service
 clone codedex-submission-service
 clone code-dex-evaluator-service
@@ -27,10 +28,23 @@ mkdir -p "$parent/code-dex-problem-service/data"
 if [ -f "$here/.env" ]; then
     echo ".env is already there"
 else
-    key=$(openssl rand -hex 24)
-    (umask 077 && sed "s/^INTERNAL_API_KEY=.*/INTERNAL_API_KEY=$key/" "$here/.env.example" > "$here/.env")
-    echo "Made .env with a new key"
+    (umask 077 && cp "$here/.env.example" "$here/.env")
+    echo "Made .env"
 fi
+
+# Fills in a key, unless there is one
+add_key() {
+    grep -q "^$1=." "$here/.env" && return
+    # Not with sed -i, which differs between Linux and macOS. The file keeps its permissions.
+    filled=$(awk -v name="$1" -v value="$2" '
+        index($0, name "=") == 1 { print name "=" value; found = 1; next }
+        { print }
+        END { if (!found) print name "=" value }' "$here/.env")
+    printf '%s\n' "$filled" > "$here/.env"
+    echo "Added a new $1 to .env"
+}
+add_key INTERNAL_API_KEY "$(openssl rand -hex 24)"
+add_key AUTH_SECRET "$(openssl rand -hex 32)"
 
 echo
 echo "Ready. Start CodeDex with: docker compose up --build"

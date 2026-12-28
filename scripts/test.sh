@@ -5,6 +5,11 @@ cd "$(dirname "$0")/.."
 
 base="http://localhost:$(docker compose port gateway 8080 | sed 's/.*://')"
 
+# An access token for a made-up user with this role
+token() {
+    docker compose exec -T auth node dist/cli.js check-token "$@"
+}
+
 expect() {
     status=$(curl -s -o /dev/null -w '%{http_code}' "$base$2")
     if [ "$status" != "$1" ]; then
@@ -21,24 +26,34 @@ expect 200 /api/v1/problems/maximum-subarray
 expect 404 /api/v1/problems/no-such-problem
 expect 404 /internal/problems/1
 expect 404 /api/v1/nothing
-expect 404 /api/v1/runs/00000000-0000-0000-0000-000000000000
+expect 401 /api/v1/auth/me
+expect 401 /api/v1/runs/00000000-0000-0000-0000-000000000000
 expect 200 "/socket.io/?EIO=4&transport=polling"
 
 echo
+sh scripts/account.sh "$base"
+
+echo
+sh scripts/permissions.sh "$base"
+
+CHECK_TOKEN=$(token user)
+export CHECK_TOKEN
+
+echo
 echo "Verdicts of 29 programs"
-docker compose exec -T submission node scripts/verdicts.js
+docker compose exec -T -e CHECK_TOKEN submission node scripts/verdicts.js
 
 echo
 echo "Run"
-docker compose exec -T submission node scripts/runs.js
+docker compose exec -T -e CHECK_TOKEN submission node scripts/runs.js
 
 echo
 echo "Reference solutions of the seeded problems"
-docker compose exec -T problem node scripts/checkSeed.js
+docker compose exec -T -e CHECK_TOKEN problem node scripts/checkSeed.js
 
 echo
 echo "Killing the evaluator while it judges"
-id=$(docker compose exec -T submission node scripts/recovery.js start)
+id=$(docker compose exec -T -e CHECK_TOKEN submission node scripts/recovery.js start)
 docker compose kill evaluator
 docker compose start evaluator
-docker compose exec -T submission node scripts/recovery.js check "$id"
+docker compose exec -T -e CHECK_TOKEN submission node scripts/recovery.js check "$id"
