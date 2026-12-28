@@ -87,14 +87,18 @@ services:
     build: ../code-dex-evaluator-service
     image: codedex-evaluator
     environment:
+      <<: *internal-key
       PORT: 3002
       REDIS_HOST: redis
+      PROBLEM_ADMIN_SERVICE_URL: http://problem:3000
       WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-2}
     # Starts a container for each submission. Access to this socket is as good as root on the
     # host, so in production the evaluator gets a machine of its own.
     volumes: ["/var/run/docker.sock:/var/run/docker.sock"]
     ports: ["127.0.0.1:${EVALUATOR_PORT:-3002}:3002"]
+    stop_grace_period: 30s # to finish the current submissions
     depends_on:
+      problem: { condition: service_healthy }
       redis: { condition: service_healthy }
     healthcheck:
       <<: *healthcheck

@@ -16,10 +16,14 @@ Each service has its own repository. This one explains how they fit together and
 
 ## How a submission is judged
 
-1. The browser posts the code to the submission service, which fetches the problem over REST, saves the submission as `PENDING` and adds a job to `SubmissionQueue` (BullMQ).
-2. The evaluator starts a container, compiles the code once and runs it on each test case until one fails.
+1. The browser posts the code to the submission service, which fetches the driver code over REST, saves the submission as `PENDING` and adds a job to `SubmissionQueue` (BullMQ).
+2. The evaluator fetches the tests, unless it has that version already. It starts a container, compiles the code once and runs it on each test case until one fails.
 3. While it works, it publishes progress to the Redis pub/sub channel `submission:progress`. The socket service forwards it to the user.
 4. The verdict goes into `EvaluationQueue`. The submission service saves it, then asks the socket service to push it to the user.
+
+**Run** works in the same way with `RunQueue`, but only on the sample tests or the user's own input. Its result goes straight to the browser over pub/sub, and nothing is saved.
+
+If the evaluator crashes, its jobs start again. If a job gets lost, the submission service queues it again. The first verdict of a submission is final, so doing work twice does no harm.
 
 Progress uses pub/sub because losing an update doesn't matter. Submissions and verdicts use queues because they have to survive a restart.
 
@@ -36,7 +40,7 @@ cd codedex-infra
 docker compose up --build
 ```
 
-Then open http://localhost:8080. `setup.sh` clones the other repositories next to this one and makes a `.env` with a new key. The first start adds 10 sample problems, and downloads about 3 GB of compiler images in the background: the first submission in each language waits for its image.
+Then open http://localhost:8080. `setup.sh` clones the other repositories next to this one and makes a `.env` with a new key. The first start adds 13 sample problems, and downloads about 3 GB of compiler images in the background: the first submission in each language waits for its image.
 
 If a port is taken, change it in `.env`. All ports are only open to your own computer.
 
@@ -52,9 +56,9 @@ If a port is taken, change it in `.env`. All ports are only open to your own com
 2. You need Node.js 24. In its folder, run `npm install`, copy `.env.example` to `.env` and fill it in. `INTERNAL_API_KEY` is the one in this folder's `.env`. From outside the containers, MongoDB is on port 27018 and Redis on 6380.
 3. Start it with `npm run dev` (problem service and frontend) or `npm start` (the others).
 
-Containers can't reach a service that runs outside of them, so to work on the problem or socket service, run the submission service outside as well.
+Containers can't reach a service that runs outside of them, so to work on the problem service, run the submission service and the evaluator outside as well. For the socket service, run the submission service outside.
 
 ## Tests
 
-- `./scripts/test.sh` tests the running system: the gateway, 26 programs with known verdicts, and the reference solutions of all sample problems in every language.
+- `./scripts/test.sh` tests the running system: the gateway, 29 programs with known verdicts, Run, the reference solutions of all sample problems in every language, and a submission during which it kills the evaluator.
 - Every repository has a linter: `npm run lint`. The problem, submission and evaluator services and codedex-shared also have unit tests: `npm test`.
