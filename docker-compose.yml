@@ -81,7 +81,7 @@ services:
       PORT: 3000
       ATLAS_DB_URL: mongodb://mongo:27017/codedex_problems
       REDIS_HOST: redis
-      SUBMISSION_SERVICE_URL: http://submission:3001 # for npm run seed:check
+      SUBMISSION_SERVICE_URL: http://submission:3001
     # Only there after importing problems: see scripts/leetcode/README.md in the problem service
     volumes: ["../code-dex-problem-service/data:/app/data:ro"]
     ports: ["127.0.0.1:${PROBLEM_PORT:-3000}:3000"]

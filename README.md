@@ -75,4 +75,5 @@ Containers can't reach a service that runs outside of them, so to work on the pr
 ## Tests
 
 - `./scripts/test.sh` tests the running system: the gateway, an account from the email to logging out, every role on every protected endpoint, 29 programs with known verdicts, Run, the reference solutions of all sample problems in every language, and a submission during which it kills the evaluator.
+- `npm run test:e2e` in CodeDexFrontend uses the running system like a person: it signs up, gets a wrong answer, submits again and solves the problem.
 - Every repository has a linter: `npm run lint`. All but the frontend also have unit tests: `npm test`.
