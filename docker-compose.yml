@@ -1,0 +1,143 @@
+# Runs all of CodeDex: http://localhost:8080
+# Each service is built from its own repository, cloned next to this one by scripts/setup.sh.
+# Ports are only open to this computer. In production, only the gateway should be reachable.
+name: codedex
+
+x-service: &service
+  restart: unless-stopped
+  init: true # stops Node.js right away on "docker compose stop"
+
+x-healthcheck: &healthcheck
+  interval: 5s
+  timeout: 4s
+  retries: 10
+  start_period: 20s
+
+x-internal-key: &internal-key
+  INTERNAL_API_KEY: ${INTERNAL_API_KEY:?Run scripts/setup.sh first}
+
+services:
+  mongo:
+    <<: *service
+    image: mongo:8.0
+    volumes: [mongo-data:/data/db]
+    ports: ["127.0.0.1:${MONGO_PORT:-27018}:27017"]
+    healthcheck:
+      <<: *healthcheck
+      test: [CMD, mongosh, --quiet, --eval, "db.adminCommand('ping').ok || quit(1)"]
+
+  redis:
+    <<: *service
+    image: redis:8-alpine
+    # Queues have to survive a restart, and BullMQ needs keys not to be evicted
+    command: [redis-server, --appendonly, "yes", --maxmemory-policy, noeviction]
+    volumes: [redis-data:/data]
+    ports: ["127.0.0.1:${REDIS_PORT:-6380}:6379"]
+    healthcheck:
+      <<: *healthcheck
+      test: [CMD, redis-cli, ping]
+
+  problem:
+    <<: *service
+    build: ../code-dex-problem-service
+    image: codedex-problem
+    environment: &problem-environment
+      <<: *internal-key
+      PORT: 3000
+      ATLAS_DB_URL: mongodb://mongo:27017/codedex_problems
+      SUBMISSION_SERVICE_URL: http://submission:3001 # for npm run seed:check
+    # Only there after importing problems: see scripts/leetcode/README.md in the problem service
+    volumes: ["../code-dex-problem-service/data:/app/data:ro"]
+    ports: ["127.0.0.1:${PROBLEM_PORT:-3000}:3000"]
+    depends_on:
+      mongo: { condition: service_healthy }
+    healthcheck:
+      <<: *healthcheck
+      test: [CMD, wget, -qO-, "http://127.0.0.1:3000/health"]
+
+  # Adds the sample problems once, and then stops
+  seed:
+    image: codedex-problem
+    command: [node, scripts/seed.js, --only-new]
+    environment: *problem-environment
+    depends_on:
+      problem: { condition: service_healthy }
+
+  submission:
+    <<: *service
+    build: ../codedex-submission-service
+    image: codedex-submission
+    environment:
+      <<: *internal-key
+      PORT: 3001
+      ATLAS_DB_URL: mongodb://mongo:27017/codedex_submissions
+      REDIS_HOST: redis
+      PROBLEM_ADMIN_SERVICE_URL: http://problem:3000
+      SOCKET_SERVICE_URL: http://socket:3003
+    ports: ["127.0.0.1:${SUBMISSION_PORT:-3001}:3001"]
+    depends_on:
+      mongo: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      <<: *healthcheck
+      test: [CMD, wget, -qO-, "http://127.0.0.1:3001/health"]
+
+  evaluator:
+    <<: *service
+    build: ../code-dex-evaluator-service
+    image: codedex-evaluator
+    environment:
+      PORT: 3002
+      REDIS_HOST: redis
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-2}
+    # Starts a container for each submission. Access to this socket is as good as root on the
+    # host, so in production the evaluator gets a machine of its own.
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock"]
+    ports: ["127.0.0.1:${EVALUATOR_PORT:-3002}:3002"]
+    depends_on:
+      redis: { condition: service_healthy }
+    healthcheck:
+      <<: *healthcheck
+      test: [CMD, wget, -qO-, "http://127.0.0.1:3002/health"]
+
+  socket:
+    <<: *service
+    build: ../codedex-socket-service
+    image: codedex-socket
+    environment:
+      <<: *internal-key
+      PORT: 3003
+      REDIS_HOST: redis
+      CLIENT_ORIGIN: http://localhost:${GATEWAY_PORT:-8080}
+    ports: ["127.0.0.1:${SOCKET_PORT:-3003}:3003"]
+    depends_on:
+      redis: { condition: service_healthy }
+    healthcheck:
+      <<: *healthcheck
+      test: [CMD, wget, -qO-, "http://127.0.0.1:3003/health"]
+
+  web:
+    <<: *service
+    build: ../CodeDexFrontend
+    image: codedex-web
+    healthcheck:
+      <<: *healthcheck
+      test: [CMD, wget, -qO-, "http://127.0.0.1/health"]
+
+  gateway:
+    <<: *service
+    image: nginx:1.28-alpine
+    volumes: ["./gateway/nginx.conf:/etc/nginx/conf.d/default.conf:ro"]
+    ports: ["127.0.0.1:${GATEWAY_PORT:-8080}:8080"]
+    depends_on:
+      problem: { condition: service_healthy }
+      submission: { condition: service_healthy }
+      socket: { condition: service_healthy }
+      web: { condition: service_healthy }
+    healthcheck:
+      <<: *healthcheck
+      test: [CMD, wget, -qO-, "http://127.0.0.1:8080/health"]
+
+volumes:
+  mongo-data:
+  redis-data:

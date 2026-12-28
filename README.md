@@ -11,6 +11,8 @@ Each service has its own repository. This one explains how they fit together and
 | [code-dex-evaluator-service](https://github.com/vdroid1331/code-dex-evaluator-service) | Runs code in Docker containers (TypeScript, Express) | 3002 |
 | [codedex-socket-server](https://github.com/vdroid1331/codedex-socket-server) | Pushes progress and verdicts to the browser (Socket.io) | 3003 |
 | [CodeDexFrontend](https://github.com/vdroid1331/CodeDexFrontend) | React app | 5173 |
+| [codedex-shared](https://github.com/vdroid1331/codedex-shared) | Message formats and server code that the services share | |
+| codedex-infra | This repository: Docker Compose, the Nginx gateway and the full test | 8080 |
 
 ## How a submission is judged
 
@@ -21,37 +23,38 @@ Each service has its own repository. This one explains how they fit together and
 
 Progress uses pub/sub because losing an update doesn't matter. Submissions and verdicts use queues because they have to survive a restart.
 
+Every request gets an id at the gateway. It travels along with the submission, and every service logs it as `requestId`, so one submission can be followed through all of them.
+
 ## Running it
 
-You need Node.js 22 or later, Docker, Redis and MongoDB.
-
-1. Clone the repositories next to each other:
+You need Docker, Git and OpenSSL.
 
 ```bash
-git clone https://github.com/vdroid1331/code-dex-problem-service.git
-git clone https://github.com/vdroid1331/codedex-submission-service.git
-git clone https://github.com/vdroid1331/code-dex-evaluator-service.git
-git clone https://github.com/vdroid1331/codedex-socket-server.git codedex-socket-service
-git clone https://github.com/vdroid1331/CodeDexFrontend.git
+git clone https://github.com/vdroid1331/codedex-infra.git
+cd codedex-infra
+./scripts/setup.sh
+docker compose up --build
 ```
 
-2. In each folder, copy `.env.example` to `.env` and fill it in. `INTERNAL_API_KEY` must be the same in the problem, submission and socket services.
-3. Run `npm install` in each folder.
-4. Add the sample problem: `npm run seed` in `code-dex-problem-service`.
-5. Start Redis, MongoDB and Docker, then each service:
+Then open http://localhost:8080. `setup.sh` clones the other repositories next to this one and makes a `.env` with a new key. The first start adds 10 sample problems, and downloads about 3 GB of compiler images in the background: the first submission in each language waits for its image.
 
-| Folder | Command |
+If a port is taken, change it in `.env`. All ports are only open to your own computer.
+
+| Address | What |
 |---|---|
-| `code-dex-problem-service` | `npm run dev` |
-| `codedex-submission-service` | `npm start` |
-| `code-dex-evaluator-service` | `npm start` |
-| `codedex-socket-service` | `npm start` |
-| `CodeDexFrontend` | `npm run dev` |
+| http://localhost:8080 | The app, through the gateway |
+| http://localhost:3002/ui | Queue dashboard |
+| http://localhost:3000/health to 3003 | What each service depends on, and whether it works |
 
-The evaluator downloads about 3 GB of compiler images the first time.
+### Working on a service
+
+1. Start everything, then stop the one you are working on, such as `docker compose stop problem`.
+2. In its folder, run `npm install`, copy `.env.example` to `.env` and fill it in. `INTERNAL_API_KEY` is the one in this folder's `.env`. From outside the containers, MongoDB is on port 27018 and Redis on 6380.
+3. Start it with `npm run dev` (problem service and frontend) or `npm start` (the others).
+
+Containers can't reach a service that runs outside of them, so to work on the problem or socket service, run the submission service outside as well.
 
 ## Tests
 
-- `npm test` in `code-dex-evaluator-service`: output checker, compiler messages and Docker stream decoder
-- `npm test` in `code-dex-problem-service`: Markdown sanitizer, problem filters and import scripts
-- `npm run verdicts` in `codedex-submission-service`: submits 26 programs with known verdicts through the API. Everything has to be running.
+- `./scripts/test.sh` tests the running system: the gateway, 26 programs with known verdicts, and the reference solutions of all sample problems in every language.
+- Each service has its own linter and unit tests: `npm run lint` and `npm test`.
