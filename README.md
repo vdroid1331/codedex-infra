@@ -49,7 +49,7 @@ If a port is taken, change it in `.env`. All ports are only open to your own com
 ### Working on a service
 
 1. Start everything, then stop the one you are working on, such as `docker compose stop problem`.
-2. In its folder, run `npm install`, copy `.env.example` to `.env` and fill it in. `INTERNAL_API_KEY` is the one in this folder's `.env`. From outside the containers, MongoDB is on port 27018 and Redis on 6380.
+2. You need Node.js 24. In its folder, run `npm install`, copy `.env.example` to `.env` and fill it in. `INTERNAL_API_KEY` is the one in this folder's `.env`. From outside the containers, MongoDB is on port 27018 and Redis on 6380.
 3. Start it with `npm run dev` (problem service and frontend) or `npm start` (the others).
 
 Containers can't reach a service that runs outside of them, so to work on the problem or socket service, run the submission service outside as well.
@@ -57,4 +57,4 @@ Containers can't reach a service that runs outside of them, so to work on the pr
 ## Tests
 
 - `./scripts/test.sh` tests the running system: the gateway, 26 programs with known verdicts, and the reference solutions of all sample problems in every language.
-- Each service has its own linter and unit tests: `npm run lint` and `npm test`.
+- Every repository has a linter: `npm run lint`. The problem, submission and evaluator services and codedex-shared also have unit tests: `npm test`.
