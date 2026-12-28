@@ -25,14 +25,14 @@ Progress uses pub/sub because losing an update doesn't matter. Submissions and v
 
 You need Node.js 22 or later, Docker, Redis and MongoDB.
 
-1. Clone the repositories next to each other. The current code is on the `phase-0a-judge` branch:
+1. Clone the repositories next to each other:
 
 ```bash
-git clone -b phase-0a-judge https://github.com/vdroid1331/code-dex-problem-service.git
-git clone -b phase-0a-judge https://github.com/vdroid1331/codedex-submission-service.git
-git clone -b phase-0a-judge https://github.com/vdroid1331/code-dex-evaluator-service.git
-git clone -b phase-0a-judge https://github.com/vdroid1331/codedex-socket-server.git codedex-socket-service
-git clone -b phase-0a-judge https://github.com/vdroid1331/CodeDexFrontend.git
+git clone https://github.com/vdroid1331/code-dex-problem-service.git
+git clone https://github.com/vdroid1331/codedex-submission-service.git
+git clone https://github.com/vdroid1331/code-dex-evaluator-service.git
+git clone https://github.com/vdroid1331/codedex-socket-server.git codedex-socket-service
+git clone https://github.com/vdroid1331/CodeDexFrontend.git
 ```
 
 2. In each folder, copy `.env.example` to `.env` and fill it in. `INTERNAL_API_KEY` must be the same in the problem, submission and socket services.
