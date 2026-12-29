@@ -36,6 +36,14 @@ The auth service signs an access token that lists the user's permissions, for 15
 
 Services call each other with tokens of their own, which last a minute and work for one service. The gateway doesn't route those addresses.
 
+## How a problem is published
+
+1. In the admin panel, a problem setter writes the statement, the code around a solution, a reference solution and the tests. Each change makes a new version.
+2. The evaluator runs the reference solution on all tests. If it passes in every language, the setter asks for a review.
+3. An admin publishes that version. Until then, users see the one before.
+
+Every change by an admin or setter is written to the audit log before it happens. If it can't be written, nothing is changed.
+
 ## Running it
 
 You need Docker, Git and OpenSSL.
@@ -61,7 +69,7 @@ If a port is taken, change it in `.env`. All ports are only open to your own com
 |---|---|
 | http://localhost:8080 | The app, through the gateway |
 | http://localhost:8025 | Emails |
-| http://localhost:3002/ui | Queue dashboard |
+| http://localhost:8080/admin | The admin panel, for those who may use it |
 | http://localhost:3000/health to 3004 | What each service depends on, and whether it works |
 
 ### Working on a service
@@ -75,5 +83,5 @@ Containers can't reach a service that runs outside of them, so to work on the pr
 ## Tests
 
 - `./scripts/test.sh` tests the running system: the gateway, an account from the email to logging out, every role on every protected endpoint, 29 programs with known verdicts, Run, the reference solutions of all sample problems in every language, and a submission during which it kills the evaluator.
-- `npm run test:e2e` in CodeDexFrontend uses the running system like a person: it signs up, gets a wrong answer, submits again and solves the problem.
+- `npm run test:e2e` in CodeDexFrontend uses the running system like a person: it signs up, gets a wrong answer, submits again and solves the problem. It also writes a problem, publishes it as an admin, solves it and looks for all of that in the audit log. That turns on maintenance for a moment, so don't run it at the same time as `test.sh`.
 - Every repository has a linter: `npm run lint`. All but the frontend also have unit tests: `npm test`.
