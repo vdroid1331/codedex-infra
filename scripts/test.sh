@@ -61,7 +61,7 @@ echo
 sh scripts/ai.sh "$base"
 
 echo
-echo "Verdicts of 70 programs"
+echo "Verdicts of 83 programs"
 docker compose exec -T -e CHECK_TOKEN submission node scripts/verdicts.js
 
 echo
