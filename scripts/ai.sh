@@ -14,8 +14,9 @@ fi
 # A new user each time, because everyone only has a few requests a day. And new code, because a known question is free
 now=$(date +%s)
 token=$(docker compose exec -T auth node dist/cli.js check-token user "ai$now")
+# Waits if the gateway says that there were too many requests
 call() {
-    curl -s -H "authorization: Bearer $token" ${2:+-H 'content-type: application/json' -d "$2"} "$base/api/v1/$1"
+    curl -s --retry 5 --retry-delay 3 -H "authorization: Bearer $token" ${2:+-H 'content-type: application/json' -d "$2"} "$base/api/v1/$1"
 }
 field() {
     sed -n "s/.*\"$1\":\"\([^\"]*\)\".*/\1/p"
@@ -52,6 +53,28 @@ echo "ok   the same question is free the second time"
 call ai/feedback '{"kind":"draft","topic":"Neighbors in a list","difficulty":"easy"}' | grep -q '"success":false' || fail "a user got a draft of a problem"
 nothing=000000000000000000000000
 call ai/feedback "{\"kind\":\"match\",\"contestId\":\"$nothing\",\"matchId\":\"$nothing\"}" | grep -q '"success":false' || fail "a user got a comparison"
+
+# The interviewer. The whole conversation and the feedback count as one request
+interview=$(call interviews '{"kind":"coding","minutes":30,"count":1}' | sed 's/.*"data":{"id":"\([0-9a-f]*\)".*/\1/')
+subject=$(call "interviews/$interview" | sed 's/.*"problemId":"\([0-9a-f]*\)".*/\1/')
+say() {
+    call ai/feedback "{\"kind\":\"interview\",\"interviewId\":\"$interview\",\"problemId\":\"$subject\",\"language\":\"PYTHON\",\"code\":\"# $now\",\"text\":\"$1\"}"
+}
+call ai/feedback "{\"kind\":\"hints\",\"problemId\":\"$subject\",\"language\":\"PYTHON\",\"code\":\"\"}" | grep -q 'while your interview is running' || fail "there were hints in an interview"
+for text in "I would sort them first." "It takes n log n."; do
+    message=$(say "$text" | field id)
+    [ -n "$message" ] || fail "the interviewer did not listen"
+    wait_for "ai/feedback/$message" '"status":"DONE"'
+done
+call "ai/interviews/$interview" | grep -q '"left":10' || fail "the messages were not counted"
+call ai/allowance | grep -q '"left":3' || fail "an interview did not cost one request"
+call ai/feedback "{\"kind\":\"rubric\",\"interviewId\":\"$interview\"}" | grep -q 'once the interview is over' || fail "there was feedback too early"
+call "interviews/$interview/end" '{}' > /dev/null
+say "One more thing" | grep -q 'interview is over' || fail "the interviewer went on"
+rubric=$(call ai/feedback "{\"kind\":\"rubric\",\"interviewId\":\"$interview\"}" | field id)
+wait_for "ai/feedback/$rubric" '"score":'
+call ai/allowance | grep -q '"left":3' || fail "the feedback cost another request"
+echo "ok   an interviewer asked questions, and gave feedback at the end"
 
 # What a setter gets. The outputs come from the solution, whatever the AI says
 token=$(docker compose exec -T auth node dist/cli.js check-token setter "setter$now")
