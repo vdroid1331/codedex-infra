@@ -45,6 +45,8 @@ add_key() {
 }
 add_key INTERNAL_API_KEY "$(openssl rand -hex 24)"
 add_key AUTH_SECRET "$(openssl rand -hex 32)"
+add_key PAYMENT_KEY "$(openssl rand -hex 24)"
+add_key PAYMENT_WEBHOOK_SECRET "$(openssl rand -hex 24)"
 
 echo
 echo "Ready. Start CodeDex with: docker compose up --build"

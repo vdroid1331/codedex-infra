@@ -1,19 +1,19 @@
 # CodeDex
 
-An online judge: submit code in C, C++, Go, Java, Python, JavaScript or TypeScript, watch it being judged live, and get a verdict.
+An online judge: submit code in C, C++, Go, Java, Python, JavaScript, TypeScript or SQL, watch it being judged live, and get a verdict.
 
 Each service has its own repository. This one explains how they fit together and how to run them.
 
 | Repository | What it does | Port |
 |---|---|---|
-| [codedex-auth-service](https://github.com/vdroid1331/codedex-auth-service) | Accounts, logins, permissions and notifications (TypeScript, Fastify, MongoDB) | 3004 |
+| [codedex-auth-service](https://github.com/vdroid1331/codedex-auth-service) | Accounts, logins, permissions, notifications and premium (TypeScript, Fastify, MongoDB) | 3004 |
 | [code-dex-problem-service](https://github.com/vdroid1331/code-dex-problem-service) | Problems and their test cases (Express, MongoDB) | 3000 |
-| [codedex-submission-service](https://github.com/vdroid1331/codedex-submission-service) | Accepts submissions, saves verdicts, runs contests (Fastify, MongoDB) | 3001 |
+| [codedex-submission-service](https://github.com/vdroid1331/codedex-submission-service) | Accepts submissions, saves verdicts, runs contests and interviews (Fastify, MongoDB) | 3001 |
 | [code-dex-evaluator-service](https://github.com/vdroid1331/code-dex-evaluator-service) | Runs code in Docker containers (TypeScript, Express) | 3002 |
-| [codedex-socket-server](https://github.com/vdroid1331/codedex-socket-server) | Pushes progress, verdicts and notifications to the browser (Socket.io) | 3003 |
+| [codedex-socket-server](https://github.com/vdroid1331/codedex-socket-server) | Pushes progress, verdicts and notifications to the browser, and connects those who code together (Socket.io) | 3003 |
 | [CodeDexFrontend](https://github.com/vdroid1331/CodeDexFrontend) | React app | 5173 |
 | [codedex-shared](https://github.com/vdroid1331/codedex-shared) | Message formats and server code that the services share | |
-| codedex-infra | This repository: Docker Compose, the Nginx gateway and the full test | 8080 |
+| codedex-infra | This repository: Docker Compose, the Nginx gateway, a test payment provider and the full test | 8080 |
 
 ## How a submission is judged
 
@@ -55,6 +55,28 @@ Accepted submissions make streaks and badges, and show how their time and memory
 3. After the end, the problems become public and all solutions are compared with each other. An admin looks at pairs that are alike, and can disqualify users.
 4. The admin updates the ratings. From then on, anyone can do the contest again as a virtual one, against the standings of that time.
 
+## Practice interviews
+
+A user chooses a time and how many problems, and gets random ones they haven't solved, without hints or editorials. After the end, a score says how it went. The submission service has the clock, and the problem service chooses the problems.
+
+## Coding together
+
+1. A user opens a room for a problem and sends the link to others.
+2. All write in the same editor. Each change goes through the socket service to the others, as an update of a Yjs document. Changes made at the same time merge to the same text everywhere.
+3. Redis keeps the document for 24 hours after the last change, so neither a restart nor a lost connection loses anything.
+
+## SQL problems
+
+A solution is a query for PostgreSQL. The evaluator starts a database in the sandbox of each submission, makes the tables of a test, and compares what the query finds with the expected rows.
+
+## Premium
+
+1. The auth service makes an order, and sends the user to the page of the payment provider.
+2. The provider tells the auth service with a signed webhook how the payment went. Only that counts, and not that the user came back.
+3. The next access token has the permission `premium:use`: for companies of problems, interviews of a company, and as many interviews as the user likes.
+
+`mock-payments` plays the part of the provider. **No money moves**: whoever opens a payment decides how it ends. It must never be used for a real site. A real provider needs one more implementation of `PaymentProvider` in the auth service.
+
 ## Discussing
 
 Users write posts, ask questions and share solutions once theirs was accepted. Others vote, comment, reply and report. Moderators see the reports in the admin panel, where they can hide something, warn its author or suspend them.
@@ -77,7 +99,7 @@ cd codedex-infra
 docker compose up --build
 ```
 
-Then open http://localhost:8080. `setup.sh` clones the other repositories next to this one and makes a `.env` with new keys. After an update, run it again: it adds what is new and changes nothing else. The first start adds 13 sample problems and a study plan, and downloads about 3 GB of compiler images in the background: the first submission in each language waits for its image.
+Then open http://localhost:8080. `setup.sh` clones the other repositories next to this one and makes a `.env` with new keys. After an update, run it again: it adds what is new and changes nothing else. The first start adds 17 sample problems and a study plan, and downloads about 3 GB of compiler images in the background: the first submission in each language waits for its image.
 
 If an admin has changed any setting before an update that brings new languages, those stay off until they are turned on at http://localhost:8080/admin/judge. Sample problems get the new languages by themselves, unless somebody changed them.
 
@@ -93,6 +115,7 @@ If a port is taken, change it in `.env`. All ports are only open to your own com
 |---|---|
 | http://localhost:8080 | The app, through the gateway |
 | http://localhost:8025 | Emails |
+| http://localhost:8026 | Test payments, where they can be refunded |
 | http://localhost:8080/admin | The admin panel, for those who may use it |
 | http://localhost:3000/health to 3004 | What each service depends on, and whether it works |
 
@@ -106,7 +129,7 @@ Containers can't reach a service that runs outside of them, so to work on the pr
 
 ## Tests
 
-- `./scripts/test.sh` tests the running system: the gateway, an account from the email to logging out, every role on every protected endpoint, 61 programs with known verdicts, Run, the reference solutions of all sample problems in every language, and a submission during which it kills the evaluator.
-- `npm run test:e2e` in CodeDexFrontend uses the running system like a person: it signs up, gets a wrong answer, submits again and solves the problem. It also writes a problem, publishes it as an admin, solves it and looks for all of that in the audit log. It bookmarks, annotates and lists problems, writes posts and comments, and hides a reported one, too. It gets notifications live and by email. It plays a whole contest with a copied solution, from the draft to the ratings and a virtual contest. That turns on maintenance for a moment, so don't run it at the same time as `test.sh`.
-- Both of these create accounts, and only 20 an hour are allowed from one address. Together they need 12, so the second time within an hour can fail.
+- `./scripts/test.sh` tests the running system: the gateway, an account from the email to logging out, every role on every protected endpoint, 70 programs with known verdicts, Run, the reference solutions of all sample problems in every language, and a submission during which it kills the evaluator.
+- `npm run test:e2e` in CodeDexFrontend uses the running system like a person: it signs up, gets a wrong answer, submits again and solves the problem. It also writes a problem, publishes it as an admin, solves it and looks for all of that in the audit log. It bookmarks, annotates and lists problems, writes posts and comments, and hides a reported one, too. It gets notifications live and by email. It plays a whole contest with a copied solution, from the draft to the ratings and a virtual contest. It does an SQL interview, buys premium with a test payment, and writes a solution with two users at once. That turns on maintenance for a moment, so don't run it at the same time as `test.sh`.
+- Both of these create accounts, and only 20 an hour are allowed from one address. Together they need 15, so the second time within an hour can fail.
 - Every repository has a linter: `npm run lint`. All but the frontend also have unit tests: `npm test`.

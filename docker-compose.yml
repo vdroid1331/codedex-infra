@@ -45,6 +45,20 @@ services:
     image: axllent/mailpit:v1.27
     ports: ["127.0.0.1:${MAIL_PORT:-8025}:8025"]
 
+  # Plays the part of a payment provider, so that no money moves: http://localhost:8026
+  payments:
+    <<: *service
+    image: node:24-alpine
+    command: [node, /app/server.js]
+    volumes: ["./mock-payments:/app:ro"]
+    environment:
+      PORT: 8026
+      PAYMENT_KEY: ${PAYMENT_KEY:-}
+      PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-}
+      WEBHOOK_URL: http://auth:3004/api/v1/billing/webhooks/mock
+      PUBLIC_URL: http://localhost:${PAYMENT_PORT:-8026}
+    ports: ["127.0.0.1:${PAYMENT_PORT:-8026}:8026"]
+
   auth:
     <<: *service
     build: ../codedex-auth-service
@@ -64,11 +78,15 @@ services:
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
       GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      PAYMENT_URL: http://payments:8026
+      PAYMENT_KEY: ${PAYMENT_KEY:-}
+      PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-}
     ports: ["127.0.0.1:${AUTH_PORT:-3004}:3004"]
     depends_on:
       mongo: { condition: service_healthy }
       redis: { condition: service_healthy }
       mail: { condition: service_started }
+      payments: { condition: service_started }
     healthcheck:
       <<: *healthcheck
       test: [CMD, wget, -qO-, "http://127.0.0.1:3004/health"]
