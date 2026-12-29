@@ -68,6 +68,8 @@ A user chooses a time and how many problems, and gets random ones they haven't s
 
 Tests alone decide about code, and the AI service can't change a verdict. Nothing waits for it. It never sees hidden tests, and gives no help in a contest or an interview.
 
+In the admin panel, it also suggests tests, drafts problems and compares solutions that look alike. The expected outputs of tests always come from a reference solution that the evaluator runs, a draft needs accepted solutions and a person to be published, and only a person decides about a match.
+
 It is off until `.env` has a `GEMINI_API_KEY`, which is free. The [README of the AI service](https://github.com/vdroid1331/codedex-ai-service) explains how to get one, and what Google does with the code. With `AI_MOCK=true`, the answers are made up.
 
 ## Coding together
@@ -140,7 +142,7 @@ Containers can't reach a service that runs outside of them, so to work on the pr
 
 ## Tests
 
-- `./scripts/test.sh` tests the running system: the gateway, an account from the email to logging out, every role on every protected endpoint, 70 programs with known verdicts, Run, the reference solutions of all sample problems in every language, and a submission during which it kills the evaluator. With `AI_MOCK=true`, it also asks for AI feedback, and stops the AI service to see that judging goes on.
-- `npm run test:e2e` in CodeDexFrontend uses the running system like a person: it signs up, gets a wrong answer, submits again and solves the problem. It also writes a problem, publishes it as an admin, solves it and looks for all of that in the audit log. It bookmarks, annotates and lists problems, writes posts and comments, and hides a reported one, too. It gets notifications live and by email. It plays a whole contest with a copied solution, from the draft to the ratings and a virtual contest. It does an SQL interview, buys premium with a test payment, and writes a solution with two users at once. With `AI_MOCK=true`, it asks for hints, an explanation and a review. That turns on maintenance for a moment, so don't run it at the same time as `test.sh`.
+- `./scripts/test.sh` tests the running system: the gateway, an account from the email to logging out, every role on every protected endpoint, 70 programs with known verdicts, Run, the reference solutions of all sample problems in every language, and a submission during which it kills the evaluator. With `AI_MOCK=true`, it also asks for AI feedback, a draft and tests, and stops the AI service to see that judging goes on.
+- `npm run test:e2e` in CodeDexFrontend uses the running system like a person: it signs up, gets a wrong answer, submits again and solves the problem. It also writes a problem, publishes it as an admin, solves it and looks for all of that in the audit log. It bookmarks, annotates and lists problems, writes posts and comments, and hides a reported one, too. It gets notifications live and by email. It plays a whole contest with a copied solution, from the draft to the ratings and a virtual contest. It does an SQL interview, buys premium with a test payment, and writes a solution with two users at once. With `AI_MOCK=true`, it asks for hints, an explanation and a review, and turns a draft into a problem that is ready to publish. That turns on maintenance for a moment, so don't run it at the same time as `test.sh`.
 - Both of these create accounts, and only 20 an hour are allowed from one address. Together they need 16, so the second time within an hour can fail.
 - Every repository has a linter: `npm run lint`. All but the frontend also have unit tests: `npm test`.

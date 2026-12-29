@@ -143,6 +143,7 @@ try POST "admin/contests/$nothing/ratings" ''            401 403 403 403 404 404
 try GET  admin/problems ''                               401 403 200 403 200 200
 try POST admin/problems '{}'                             401 403 400 403 400 400
 try POST admin/problems/driver-code '{}'               401 403 400 403 400 400
+try POST "admin/problems/$problem/tests/generate" '{}'  401 403 400 403 400 400
 try GET  "admin/problems/$problem" ''                    401 403 403 403 200 200
 try GET  "admin/problems/$problem/tests/0" ''            401 403 403 403 200 200
 try PUT  "admin/problems/$problem" '{}'                  401 403 400 403 400 400
@@ -176,12 +177,14 @@ direct() {
 }
 direct problem 3000 GET "/internal/problems/$problem"
 direct problem 3000 GET "/internal/problems/$problem/judging"
+direct problem 3000 GET "/internal/problems/$problem/source"
 direct problem 3000 GET "/internal/problems/$problem/versions/1/validation?language=PYTHON"
 direct problem 3000 GET "/internal/problems/$problem/contest"
 direct problem 3000 POST /internal/problems/publish-reserved
 direct problem 3000 POST /internal/problems/pick
 direct auth 3004 POST /internal/audit-logs
 direct submission 3001 GET "/internal/users/$nothing/progress"
+direct submission 3001 GET "/internal/contests/$nothing/matches/$nothing"
 direct problem 3000 GET "/internal/problems/$problem/public"
 direct submission 3001 GET "/internal/users/$nothing/help?problemId=$problem"
 direct socket 3003 POST /sendPayload

@@ -49,6 +49,26 @@ call ai/feedback "{\"kind\":\"explain\",\"submissionId\":\"$submission\"}" | gre
 call ai/allowance | grep -q '"left":4' || fail "the same question cost another request"
 echo "ok   the same question is free the second time"
 
+call ai/feedback '{"kind":"draft","topic":"Neighbors in a list","difficulty":"easy"}' | grep -q '"success":false' || fail "a user got a draft of a problem"
+nothing=000000000000000000000000
+call ai/feedback "{\"kind\":\"match\",\"contestId\":\"$nothing\",\"matchId\":\"$nothing\"}" | grep -q '"success":false' || fail "a user got a comparison"
+
+# What a setter gets. The outputs come from the solution, whatever the AI says
+token=$(docker compose exec -T auth node dist/cli.js check-token setter "setter$now")
+call ai/feedback "{\"kind\":\"tests\",\"problemId\":\"$problem\"}" | grep -q 'your own problems' || fail "a setter read a problem of somebody else"
+draft=$(call ai/feedback '{"kind":"draft","topic":"Neighbors in a list","difficulty":"easy"}' | field id)
+wait_for "ai/feedback/$draft" '"status":"DONE"'
+own=$(call admin/problems "{\"title\":\"AI check $now\",\"draft\":{\"difficulty\":\"easy\",\"tags\":[],\"description\":\"Double it.\",\"editorial\":\"\",\"solution\":\"class Solution:\\n    def twice(self, n): return 2 * n\",\"signature\":{\"name\":\"twice\",\"params\":[{\"name\":\"n\",\"type\":\"int\"}],\"returns\":\"int\"}}}" | sed -n 's/.*"data":{"id":"\([0-9a-f]*\)".*/\1/p')
+[ -n "$own" ] || fail "no problem was made"
+ideas=$(call ai/feedback "{\"kind\":\"tests\",\"problemId\":\"$own\"}" | field id)
+wait_for "ai/feedback/$ideas" '"status":"DONE"'
+call "admin/problems/$own/tests/generate" '{"baseVersion":1,"language":"PYTHON","generators":[{"purpose":"Large","code":"test(10 ** 9)"},{"purpose":"Too large","code":"test(10 ** 10)"},{"purpose":"Endless","code":"while True: pass"}]}' > /dev/null
+wait_for "admin/problems/$own" '"passed":1,"total":3'
+call "admin/problems/$own/tests/0" | grep -q '"output":"2000000000"' || fail "the output is not from the solution"
+call "problems/$own" | grep -q '"success":false' || fail "everyone can see a draft"
+echo "ok   a draft and its tests were made, and are a secret"
+token=$(docker compose exec -T auth node dist/cli.js check-token user "ai$now")
+
 docker compose stop ai > /dev/null 2>&1
 second=$(call submissions "{\"problemId\":\"$problem\",\"language\":\"PYTHON\",\"code\":\"class Solution:\\n    def maxSubArray(self, nums):\\n        return 1\"}" | field submissionId)
 wait_for "submissions/$second" '"status":"WA"'
