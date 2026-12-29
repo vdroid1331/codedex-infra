@@ -1,6 +1,6 @@
 # CodeDex
 
-An online judge: submit code in C, C++, Go, Java, Python, JavaScript, TypeScript or SQL, watch it being judged live, and get a verdict.
+An online judge: submit code in C, C++, Go, Java, Python, JavaScript, TypeScript, SQL (PostgreSQL and MySQL) or Pandas, watch it being judged live, and get a verdict.
 
 Each service has its own repository. This one explains how they fit together and how to run them.
 
@@ -80,7 +80,7 @@ It is off until `.env` has a `GEMINI_API_KEY`, which is free. The [README of the
 
 ## SQL problems
 
-A solution is a query for PostgreSQL. The evaluator starts a database in the sandbox of each submission, makes the tables of a test, and compares what the query finds with the expected rows.
+A solution is a query for PostgreSQL or MySQL, or a function in Python that uses Pandas. The evaluator starts a database in the sandbox of each submission, or reads the tables into DataFrames, and compares what the solution finds with the expected rows.
 
 ## Premium
 
@@ -142,7 +142,7 @@ Containers can't reach a service that runs outside of them, so to work on the pr
 
 ## Tests
 
-- `./scripts/test.sh` tests the running system: the gateway, an account from the email to logging out, every role on every protected endpoint, 83 programs with known verdicts, Run, the reference solutions of all sample problems in every language, and a submission during which it kills the evaluator. With `AI_MOCK=true`, it also asks for AI feedback, talks to the interviewer, gets a draft and tests, checks that similar problems are found by their text, and stops the AI service to see that judging goes on.
+- `./scripts/test.sh` tests the running system: the gateway, an account from the email to logging out, every role on every protected endpoint, 98 programs with known verdicts, Run, the reference solutions of all sample problems in every language, and a submission during which it kills the evaluator. With `AI_MOCK=true`, it also asks for AI feedback, talks to the interviewer, gets a draft and tests, checks that similar problems are found by their text, and stops the AI service to see that judging goes on.
 - `npm run test:e2e` in CodeDexFrontend uses the running system like a person: it signs up, gets a wrong answer, submits again and solves the problem. It also writes a problem, publishes it as an admin, solves it and looks for all of that in the audit log. It bookmarks, annotates and lists problems, writes posts and comments, and hides a reported one, too. It gets notifications live and by email. It plays a whole contest with a copied solution, from the draft to the ratings and a virtual contest. It does an SQL interview, buys premium with a test payment, and writes a solution with two users at once. With `AI_MOCK=true`, it asks for hints, an explanation and a review, talks to the interviewer, and turns a draft into a problem that is ready to publish. That turns on maintenance for a moment, so don't run it at the same time as `test.sh`.
 - Both of these create accounts, and only 20 an hour are allowed from one address. Together they need 16, so the second time within an hour can fail.
 - Every repository has a linter: `npm run lint`. All but the frontend also have unit tests: `npm test`.
