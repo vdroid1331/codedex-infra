@@ -44,6 +44,10 @@ Services call each other with tokens of their own, which last a minute and work 
 
 Every change by an admin or setter is written to the audit log before it happens. If it can't be written, nothing is changed.
 
+## Practicing
+
+Accepted submissions make streaks and badges, and show how their time and memory compare with others. Everyone gets the same problem of the day. Problems can be bookmarked, annotated and collected in lists, which become study plans with sections.
+
 ## Running it
 
 You need Docker, Git and OpenSSL.
@@ -55,7 +59,7 @@ cd codedex-infra
 docker compose up --build
 ```
 
-Then open http://localhost:8080. `setup.sh` clones the other repositories next to this one and makes a `.env` with new keys. After an update, run it again: it adds what is new and changes nothing else. The first start adds 13 sample problems, and downloads about 3 GB of compiler images in the background: the first submission in each language waits for its image.
+Then open http://localhost:8080. `setup.sh` clones the other repositories next to this one and makes a `.env` with new keys. After an update, run it again: it adds what is new and changes nothing else. The first start adds 13 sample problems and a study plan, and downloads about 3 GB of compiler images in the background: the first submission in each language waits for its image.
 
 To run or submit code, create an account. The email with the link doesn't leave your computer: open it at http://localhost:8025. This makes you an admin, once you turn on two-factor login in the settings:
 
@@ -83,5 +87,5 @@ Containers can't reach a service that runs outside of them, so to work on the pr
 ## Tests
 
 - `./scripts/test.sh` tests the running system: the gateway, an account from the email to logging out, every role on every protected endpoint, 29 programs with known verdicts, Run, the reference solutions of all sample problems in every language, and a submission during which it kills the evaluator.
-- `npm run test:e2e` in CodeDexFrontend uses the running system like a person: it signs up, gets a wrong answer, submits again and solves the problem. It also writes a problem, publishes it as an admin, solves it and looks for all of that in the audit log. That turns on maintenance for a moment, so don't run it at the same time as `test.sh`.
+- `npm run test:e2e` in CodeDexFrontend uses the running system like a person: it signs up, gets a wrong answer, submits again and solves the problem. It also writes a problem, publishes it as an admin, solves it and looks for all of that in the audit log. It bookmarks, annotates and lists problems, too. That turns on maintenance for a moment, so don't run it at the same time as `test.sh`.
 - Every repository has a linter: `npm run lint`. All but the frontend also have unit tests: `npm test`.

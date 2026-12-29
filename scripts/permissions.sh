@@ -29,6 +29,7 @@ check() {
 }
 
 problem=$(curl -s "$base/api/v1/problems/maximum-subarray" | sed 's/.*"_id":"\([0-9a-f]\{24\}\)","title".*/\1/')
+list=$(curl -s "$base/api/v1/lists?kind=curated" | sed 's/.*"id":"\([0-9a-f]\{24\}\)".*/\1/')
 owner=$(token user owner)
 submission=$(curl -s -H "authorization: Bearer $owner" -H 'content-type: application/json' \
     -d "{\"problemId\":\"$problem\",\"language\":\"PYTHON\",\"code\":\"class Solution: pass\"}" \
@@ -56,9 +57,25 @@ try POST submissions '{}'                                401 400 400 400 400 400
 try GET  submissions ''                                  401 200 200 200 200 200
 try GET  "submissions/$nothing" ''                       401 404 404 404 404 404
 try GET  "submissions/$submission" ''                    401 404 404 200 200 200
+try GET  "submissions/$submission/ranking" ''            401 404 404 200 200 200
 try POST runs '{}'                                       401 400 400 400 400 400
 try GET  'problems?progress=solved' ''                   401 200 200 200 200 200
+try GET  'problems?bookmarked=true' ''                   401 200 200 200 200 200
 try POST problems '{}'                                   404 404 404 404 404 404
+try GET  daily ''                                        200 200 200 200 200 200
+try GET  my-notes ''                                     401 200 200 200 200 200
+try GET  "my-problems/$problem" ''                       401 200 200 200 200 200
+try PUT  "my-problems/$problem/note" '{}'                401 400 400 400 400 400
+try PUT  "my-problems/$problem/bookmark" '{}'            401 400 400 400 400 400
+try GET  lists ''                                        200 200 200 200 200 200
+try GET  'lists?kind=mine' ''                            401 200 200 200 200 200
+try POST lists '{}'                                      401 400 400 400 400 400
+try GET  "lists/$list" ''                                200 200 200 200 200 200
+try PUT  "lists/$list" '{}'                              401 400 400 400 400 400
+try PUT  "lists/$list/problems/$nothing" ''              401 403 403 403 404 404
+try DELETE "lists/$nothing" ''                           401 404 404 404 404 404
+try PUT  "lists/$list/curated" '{}'                      401 403 403 403 400 400
+try PUT  "lists/$list/hidden" '{}'                       401 403 403 400 400 400
 
 # A wrong version, an unknown id or an empty body, so that nothing is changed
 try GET  admin/problems ''                               401 403 200 403 200 200

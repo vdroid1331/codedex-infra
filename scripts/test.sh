@@ -31,6 +31,9 @@ expect 200 /api/v1/settings
 expect 404 /api/v1/admin/nothing
 expect 200 "/api/v1/problems/solved-counts/000000000000000000000000"
 expect 200 "/api/v1/activity/000000000000000000000000"
+expect 200 /api/v1/daily
+expect 200 "/api/v1/lists?kind=curated"
+expect 404 /api/v1/lists/000000000000000000000000
 expect 404 /api/v1/users/by-name/no-such-user
 expect 401 /api/v1/runs/00000000-0000-0000-0000-000000000000
 expect 200 "/socket.io/?EIO=4&transport=polling"
