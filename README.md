@@ -48,6 +48,10 @@ Every change by an admin or setter is written to the audit log before it happens
 
 Accepted submissions make streaks and badges, and show how their time and memory compare with others. Everyone gets the same problem of the day. Problems can be bookmarked, annotated and collected in lists, which become study plans with sections.
 
+## Discussing
+
+Users write posts, ask questions and share solutions once theirs was accepted. Others vote, comment, reply and report. Moderators see the reports in the admin panel, where they can hide something, warn its author or suspend them.
+
 ## Running it
 
 You need Docker, Git and OpenSSL.
@@ -87,5 +91,5 @@ Containers can't reach a service that runs outside of them, so to work on the pr
 ## Tests
 
 - `./scripts/test.sh` tests the running system: the gateway, an account from the email to logging out, every role on every protected endpoint, 29 programs with known verdicts, Run, the reference solutions of all sample problems in every language, and a submission during which it kills the evaluator.
-- `npm run test:e2e` in CodeDexFrontend uses the running system like a person: it signs up, gets a wrong answer, submits again and solves the problem. It also writes a problem, publishes it as an admin, solves it and looks for all of that in the audit log. It bookmarks, annotates and lists problems, too. That turns on maintenance for a moment, so don't run it at the same time as `test.sh`.
+- `npm run test:e2e` in CodeDexFrontend uses the running system like a person: it signs up, gets a wrong answer, submits again and solves the problem. It also writes a problem, publishes it as an admin, solves it and looks for all of that in the audit log. It bookmarks, annotates and lists problems, writes posts and comments, and hides a reported one, too. That turns on maintenance for a moment, so don't run it at the same time as `test.sh`.
 - Every repository has a linter: `npm run lint`. All but the frontend also have unit tests: `npm test`.
