@@ -20,6 +20,7 @@ clone code-dex-problem-service
 clone codedex-submission-service
 clone code-dex-evaluator-service
 clone codedex-socket-server codedex-socket-service
+clone codedex-ai-service
 clone CodeDexFrontend
 
 # Mounted by docker-compose.yml. If it were missing, Docker would make it, owned by root on Linux.

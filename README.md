@@ -11,6 +11,7 @@ Each service has its own repository. This one explains how they fit together and
 | [codedex-submission-service](https://github.com/vdroid1331/codedex-submission-service) | Accepts submissions, saves verdicts, runs contests and interviews (Fastify, MongoDB) | 3001 |
 | [code-dex-evaluator-service](https://github.com/vdroid1331/code-dex-evaluator-service) | Runs code in Docker containers (TypeScript, Express) | 3002 |
 | [codedex-socket-server](https://github.com/vdroid1331/codedex-socket-server) | Pushes progress, verdicts and notifications to the browser, and connects those who code together (Socket.io) | 3003 |
+| [codedex-ai-service](https://github.com/vdroid1331/codedex-ai-service) | Explains failures, gives hints and reviews code with a language model (TypeScript, Fastify, MongoDB) | 3005 |
 | [CodeDexFrontend](https://github.com/vdroid1331/CodeDexFrontend) | React app | 5173 |
 | [codedex-shared](https://github.com/vdroid1331/codedex-shared) | Message formats and server code that the services share | |
 | codedex-infra | This repository: Docker Compose, the Nginx gateway, a test payment provider and the full test | 8080 |
@@ -58,6 +59,16 @@ Accepted submissions make streaks and badges, and show how their time and memory
 ## Practice interviews
 
 A user chooses a time and how many problems, and gets random ones they haven't solved, without hints or editorials. After the end, a score says how it went. The submission service has the clock, and the problem service chooses the problems.
+
+## AI feedback
+
+1. A user asks why their code failed, for hints or for a review of accepted code. The AI service gets the code from the submission service, and the public part of the problem from the problem service.
+2. If the same question was asked before, the saved answer is used. Otherwise it goes into `AIQueue`, because the free limits of the models are small.
+3. A Gemini model answers. If its limit is used up, a second one does. The answer goes to the browser over the Redis pub/sub channel `ai:result`.
+
+Tests alone decide about code, and the AI service can't change a verdict. Nothing waits for it. It never sees hidden tests, and gives no help in a contest or an interview.
+
+It is off until `.env` has a `GEMINI_API_KEY`, which is free. The [README of the AI service](https://github.com/vdroid1331/codedex-ai-service) explains how to get one, and what Google does with the code. With `AI_MOCK=true`, the answers are made up.
 
 ## Coding together
 
@@ -117,7 +128,7 @@ If a port is taken, change it in `.env`. All ports are only open to your own com
 | http://localhost:8025 | Emails |
 | http://localhost:8026 | Test payments, where they can be refunded |
 | http://localhost:8080/admin | The admin panel, for those who may use it |
-| http://localhost:3000/health to 3004 | What each service depends on, and whether it works |
+| http://localhost:3000/health to 3005 | What each service depends on, and whether it works |
 
 ### Working on a service
 
@@ -129,7 +140,7 @@ Containers can't reach a service that runs outside of them, so to work on the pr
 
 ## Tests
 
-- `./scripts/test.sh` tests the running system: the gateway, an account from the email to logging out, every role on every protected endpoint, 70 programs with known verdicts, Run, the reference solutions of all sample problems in every language, and a submission during which it kills the evaluator.
-- `npm run test:e2e` in CodeDexFrontend uses the running system like a person: it signs up, gets a wrong answer, submits again and solves the problem. It also writes a problem, publishes it as an admin, solves it and looks for all of that in the audit log. It bookmarks, annotates and lists problems, writes posts and comments, and hides a reported one, too. It gets notifications live and by email. It plays a whole contest with a copied solution, from the draft to the ratings and a virtual contest. It does an SQL interview, buys premium with a test payment, and writes a solution with two users at once. That turns on maintenance for a moment, so don't run it at the same time as `test.sh`.
-- Both of these create accounts, and only 20 an hour are allowed from one address. Together they need 15, so the second time within an hour can fail.
+- `./scripts/test.sh` tests the running system: the gateway, an account from the email to logging out, every role on every protected endpoint, 70 programs with known verdicts, Run, the reference solutions of all sample problems in every language, and a submission during which it kills the evaluator. With `AI_MOCK=true`, it also asks for AI feedback, and stops the AI service to see that judging goes on.
+- `npm run test:e2e` in CodeDexFrontend uses the running system like a person: it signs up, gets a wrong answer, submits again and solves the problem. It also writes a problem, publishes it as an admin, solves it and looks for all of that in the audit log. It bookmarks, annotates and lists problems, writes posts and comments, and hides a reported one, too. It gets notifications live and by email. It plays a whole contest with a copied solution, from the draft to the ratings and a virtual contest. It does an SQL interview, buys premium with a test payment, and writes a solution with two users at once. With `AI_MOCK=true`, it asks for hints, an explanation and a review. That turns on maintenance for a moment, so don't run it at the same time as `test.sh`.
+- Both of these create accounts, and only 20 an hour are allowed from one address. Together they need 16, so the second time within an hour can fail.
 - Every repository has a linter: `npm run lint`. All but the frontend also have unit tests: `npm test`.
