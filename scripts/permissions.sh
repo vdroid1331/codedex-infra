@@ -115,6 +115,7 @@ try POST "admin/contests/$nothing/ratings" ''            401 403 403 403 404 404
 # A wrong version, an unknown id or an empty body, so that nothing is changed
 try GET  admin/problems ''                               401 403 200 403 200 200
 try POST admin/problems '{}'                             401 403 400 403 400 400
+try POST admin/problems/driver-code '{}'               401 403 400 403 400 400
 try GET  "admin/problems/$problem" ''                    401 403 403 403 200 200
 try GET  "admin/problems/$problem/tests/0" ''            401 403 403 403 200 200
 try PUT  "admin/problems/$problem" '{}'                  401 403 400 403 400 400
