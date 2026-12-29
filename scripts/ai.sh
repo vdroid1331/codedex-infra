@@ -76,6 +76,11 @@ wait_for "ai/feedback/$rubric" '"score":'
 call ai/allowance | grep -q '"left":3' || fail "the feedback cost another request"
 echo "ok   an interviewer asked questions, and gave feedback at the end"
 
+# From the text: nothing has the same tag as this one
+wait_for problems/turn-a-linked-list-around/similar '"slug":"tree-floor-by-floor"'
+call problems/not-there/similar | grep -q '"success":false' || fail "something is similar to nothing"
+echo "ok   similar problems are found by their text"
+
 # What a setter gets. The outputs come from the solution, whatever the AI says
 token=$(docker compose exec -T auth node dist/cli.js check-token setter "setter$now")
 call ai/feedback "{\"kind\":\"tests\",\"problemId\":\"$problem\"}" | grep -q 'your own problems' || fail "a setter read a problem of somebody else"

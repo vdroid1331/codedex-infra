@@ -110,6 +110,10 @@ try POST billing/webhooks/mock '{}'                      401 401 401 401 401 401
 try GET  'problems?company=Acme' ''                      401 403 403 403 200 200
 try GET  "problems/$problem/companies" ''                401 403 403 403 200 200
 
+# Everyone sees similar problems
+try GET  "problems/$problem/similar" ''                  200 200 200 200 200 200
+try GET  "problems/$nothing/similar" ''                  404 404 404 404 404 404
+
 try GET  interviews ''                                   401 200 200 200 200 200
 try GET  interviews/allowance ''                         401 200 200 200 200 200
 try POST interviews '{}'                                 401 400 400 400 400 400
@@ -182,6 +186,8 @@ direct problem 3000 GET "/internal/problems/$problem/source"
 direct problem 3000 GET "/internal/problems/$problem/versions/1/validation?language=PYTHON"
 direct problem 3000 GET "/internal/problems/$problem/contest"
 direct problem 3000 POST /internal/problems/publish-reserved
+direct problem 3000 GET '/internal/embeddings/missing?model=x'
+direct problem 3000 POST /internal/embeddings
 direct problem 3000 POST /internal/problems/pick
 direct auth 3004 POST /internal/audit-logs
 direct submission 3001 GET "/internal/users/$nothing/progress"
