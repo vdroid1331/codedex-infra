@@ -34,32 +34,55 @@ submission=$(curl -s -H "authorization: Bearer $owner" -H 'content-type: applica
     -d "{\"problemId\":\"$problem\",\"language\":\"PYTHON\",\"code\":\"class Solution: pass\"}" \
     "$base/api/v1/submissions" | sed 's/.*"submissionId":"\([0-9a-f]*\)".*/\1/')
 
-echo "Permissions: submit, run, own submission, someone else's, add, change and delete a problem, roles, suspend, history, filter by progress"
-# check_role <who> <token> <a status for each of the endpoints>
-check_role() {
-    who=$1 t=$2
-    printf 'ok   %-12s' "$who"
-    check "$who" "$t" "$3" POST submissions '{}'
-    check "$who" "$t" "$4" POST runs '{}'
-    check "$who" "$t" "$5" GET "submissions/$nothing"
-    check "$who" "$t" "$6" GET "submissions/$submission"
-    check "$who" "$t" "$7" POST problems '{}'
-    check "$who" "$t" "$8" PUT "problems/$problem" '{}'
-    check "$who" "$t" "$9" DELETE "problems/$nothing"
-    shift 9
-    check "$who" "$t" "$1" PUT "users/$nothing/roles" '{"roles":["user"]}'
-    check "$who" "$t" "$2" PUT "users/$nothing/status" '{"status":"active"}'
-    check "$who" "$t" "$3" GET submissions
-    check "$who" "$t" "$3" GET "problems?progress=solved"
+user=$(token user)
+setter=$(token setter)
+moderator=$(token moderator)
+admin=$(token admin)
+super=$(token super-admin)
+
+# try <method> <path> <body> <expected for: guest, user, setter, moderator, admin, super admin>
+try() {
+    printf 'ok   %-6s %-46s ' "$1" "$2"
+    check guest "" "$4" "$1" "$2" "$3"
+    check user "$user" "$5" "$1" "$2" "$3"
+    check setter "$setter" "$6" "$1" "$2" "$3"
+    check moderator "$moderator" "$7" "$1" "$2" "$3"
+    check admin "$admin" "$8" "$1" "$2" "$3"
+    check super-admin "$super" "$9" "$1" "$2" "$3"
     echo
 }
-#                                               submit run own other add change delete roles suspend history+progress
-check_role guest       ""                       401 401 401 401 401 401 401 401 401 401
-check_role user        "$(token user)"          400 400 404 404 403 403 403 403 403 200
-check_role setter      "$(token setter)"        400 400 404 404 400 403 403 403 403 200
-check_role moderator   "$(token moderator)"     400 400 404 200 403 403 403 403 404 200
-check_role admin       "$(token admin)"         400 400 404 200 400 501 404 403 404 200
-check_role super-admin "$(token super-admin)"   400 400 404 200 400 501 404 404 404 200
+echo "Permissions of: guest, user, setter, moderator, admin, super admin"
+try POST submissions '{}'                                401 400 400 400 400 400
+try GET  submissions ''                                  401 200 200 200 200 200
+try GET  "submissions/$nothing" ''                       401 404 404 404 404 404
+try GET  "submissions/$submission" ''                    401 404 404 200 200 200
+try POST runs '{}'                                       401 400 400 400 400 400
+try GET  'problems?progress=solved' ''                   401 200 200 200 200 200
+try POST problems '{}'                                   404 404 404 404 404 404
+
+# A wrong version, an unknown id or an empty body, so that nothing is changed
+try GET  admin/problems ''                               401 403 200 403 200 200
+try POST admin/problems '{}'                             401 403 400 403 400 400
+try GET  "admin/problems/$problem" ''                    401 403 403 403 200 200
+try GET  "admin/problems/$problem/tests/0" ''            401 403 403 403 200 200
+try PUT  "admin/problems/$problem" '{}'                  401 403 400 403 400 400
+try PUT  "admin/problems/$problem/status" '{"baseVersion":999999,"status":"archived"}' 401 403 403 403 409 409
+try GET  admin/submissions ''                            401 403 403 200 200 200
+try POST "admin/submissions/$nothing/rejudge" ''         401 403 403 403 404 404
+try GET  admin/rejudges ''                               401 403 403 403 200 200
+try POST admin/rejudges '{}'                             401 403 403 403 400 400
+try GET  admin/stats ''                                  401 403 403 403 200 200
+try GET  admin/queues ''                                 401 403 403 403 200 200
+try POST admin/queues/nothing/pause ''                   401 403 403 403 404 404
+try POST admin/queues/nothing/retry ''                   401 403 403 403 404 404
+try GET  admin/users ''                                  401 403 403 200 200 200
+try PUT  "users/$nothing/status" '{"status":"active"}'   401 403 403 404 404 404
+try PUT  "users/$nothing/roles" '{"roles":["user"]}'     401 403 403 403 403 404
+try DELETE "users/$nothing/sessions" ''                  401 403 403 404 404 404
+try GET  admin/audit-logs ''                             401 403 403 403 200 200
+try GET  'admin/audit-logs/export?from=nothing' ''       401 403 403 403 400 400
+try PUT  admin/languages '{}'                            401 403 403 403 400 400
+try PUT  admin/settings '{}'                             401 403 403 403 403 400
 printf 'ok   %-12s' "the owner"
 check owner "$owner" 200 GET "submissions/$submission"
 echo
@@ -73,6 +96,8 @@ direct() {
 }
 direct problem 3000 GET "/internal/problems/$problem"
 direct problem 3000 GET "/internal/problems/$problem/judging"
+direct problem 3000 GET "/internal/problems/$problem/versions/1/validation?language=PYTHON"
+direct auth 3004 POST /internal/audit-logs
 direct submission 3001 GET "/internal/users/$nothing/progress"
 direct socket 3003 POST /sendPayload
 exit $failed
