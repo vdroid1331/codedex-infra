@@ -94,6 +94,24 @@ try GET  my-warnings ''                                  401 200 200 200 200 200
 try GET  admin/reports ''                                401 403 403 200 200 200
 try PUT  "admin/reports/$nothing" '{"decision":"hide"}'  401 403 403 404 404 404
 
+# Of a contest that doesn't exist
+try GET  contests ''                                     200 200 200 200 200 200
+try POST "contests/$nothing/registration" ''             401 404 404 404 404 404
+try DELETE "contests/$nothing/registration" ''           401 404 404 404 404 404
+try POST "contests/$nothing/virtual" ''                  401 404 404 404 404 404
+try GET  "contests/$nothing/problems/$problem" ''        401 404 404 404 404 404
+try GET  "contests/$nothing/standings" ''                404 404 404 404 404 404
+try GET  admin/contests ''                               401 403 403 403 200 200
+try POST admin/contests '{}'                             401 403 403 403 400 400
+try GET  "admin/contests/$nothing" ''                    401 403 403 403 404 404
+try PUT  "admin/contests/$nothing" '{}'                  401 403 403 403 400 400
+try DELETE "admin/contests/$nothing" ''                  401 403 403 403 404 404
+try PUT  "admin/contests/$nothing/published" '{}'        401 403 403 403 400 400
+try POST "admin/contests/$nothing/announcements" '{}'    401 403 403 403 400 400
+try GET  "admin/contests/$nothing/matches" ''            401 403 403 403 404 404
+try PUT  "admin/contests/$nothing/matches/$nothing" '{}' 401 403 403 403 400 400
+try POST "admin/contests/$nothing/ratings" ''            401 403 403 403 404 404
+
 # A wrong version, an unknown id or an empty body, so that nothing is changed
 try GET  admin/problems ''                               401 403 200 403 200 200
 try POST admin/problems '{}'                             401 403 400 403 400 400
@@ -131,6 +149,8 @@ direct() {
 direct problem 3000 GET "/internal/problems/$problem"
 direct problem 3000 GET "/internal/problems/$problem/judging"
 direct problem 3000 GET "/internal/problems/$problem/versions/1/validation?language=PYTHON"
+direct problem 3000 GET "/internal/problems/$problem/contest"
+direct problem 3000 POST /internal/problems/publish-reserved
 direct auth 3004 POST /internal/audit-logs
 direct submission 3001 GET "/internal/users/$nothing/progress"
 direct socket 3003 POST /sendPayload
