@@ -38,6 +38,10 @@ expect 200 /api/v1/posts
 expect 200 "/api/v1/contests?list=past"
 expect 404 /api/v1/contests/000000000000000000000000
 expect 200 /api/v1/ratings
+expect 200 /api/v1/problems/companies
+expect 200 /api/v1/billing
+expect 401 /api/v1/billing/orders
+expect 401 /api/v1/interviews
 expect 404 /api/v1/ratings/000000000000000000000000
 expect 404 /api/v1/lists/000000000000000000000000
 expect 404 /api/v1/users/by-name/no-such-user
@@ -54,7 +58,7 @@ CHECK_TOKEN=$(token user)
 export CHECK_TOKEN
 
 echo
-echo "Verdicts of 61 programs"
+echo "Verdicts of 70 programs"
 docker compose exec -T -e CHECK_TOKEN submission node scripts/verdicts.js
 
 echo
