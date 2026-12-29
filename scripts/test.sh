@@ -27,6 +27,7 @@ expect 404 /api/v1/problems/no-such-problem
 expect 404 /internal/problems/1
 expect 404 /api/v1/nothing
 expect 401 /api/v1/auth/me
+expect 401 /api/v1/notifications
 expect 200 /api/v1/settings
 expect 404 /api/v1/admin/nothing
 expect 200 "/api/v1/problems/solved-counts/000000000000000000000000"

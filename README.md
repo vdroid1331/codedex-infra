@@ -6,11 +6,11 @@ Each service has its own repository. This one explains how they fit together and
 
 | Repository | What it does | Port |
 |---|---|---|
-| [codedex-auth-service](https://github.com/vdroid1331/codedex-auth-service) | Accounts, logins and permissions (TypeScript, Fastify, MongoDB) | 3004 |
+| [codedex-auth-service](https://github.com/vdroid1331/codedex-auth-service) | Accounts, logins, permissions and notifications (TypeScript, Fastify, MongoDB) | 3004 |
 | [code-dex-problem-service](https://github.com/vdroid1331/code-dex-problem-service) | Problems and their test cases (Express, MongoDB) | 3000 |
 | [codedex-submission-service](https://github.com/vdroid1331/codedex-submission-service) | Accepts submissions, saves verdicts, runs contests (Fastify, MongoDB) | 3001 |
 | [code-dex-evaluator-service](https://github.com/vdroid1331/code-dex-evaluator-service) | Runs code in Docker containers (TypeScript, Express) | 3002 |
-| [codedex-socket-server](https://github.com/vdroid1331/codedex-socket-server) | Pushes progress and verdicts to the browser (Socket.io) | 3003 |
+| [codedex-socket-server](https://github.com/vdroid1331/codedex-socket-server) | Pushes progress, verdicts and notifications to the browser (Socket.io) | 3003 |
 | [CodeDexFrontend](https://github.com/vdroid1331/CodeDexFrontend) | React app | 5173 |
 | [codedex-shared](https://github.com/vdroid1331/codedex-shared) | Message formats and server code that the services share | |
 | codedex-infra | This repository: Docker Compose, the Nginx gateway and the full test | 8080 |
@@ -59,6 +59,13 @@ Accepted submissions make streaks and badges, and show how their time and memory
 
 Users write posts, ask questions and share solutions once theirs was accepted. Others vote, comment, reply and report. Moderators see the reports in the admin panel, where they can hide something, warn its author or suspend them.
 
+## Notifications
+
+1. Something happens: a comment, a reply, a decision of a moderator, a contest that starts soon, an announcement or a new rating. The service where it happens adds a job to `NotificationQueue`, and doesn't wait for it.
+2. The auth service saves the notification for each user who wants it. A job that runs again tells nobody twice.
+3. It publishes it to the Redis pub/sub channel `notification:new`. The socket service forwards it to all open tabs of the user.
+4. Users who asked for emails in the settings get one, too. A failed one is tried again.
+
 ## Running it
 
 You need Docker, Git and OpenSSL.
@@ -100,6 +107,6 @@ Containers can't reach a service that runs outside of them, so to work on the pr
 ## Tests
 
 - `./scripts/test.sh` tests the running system: the gateway, an account from the email to logging out, every role on every protected endpoint, 61 programs with known verdicts, Run, the reference solutions of all sample problems in every language, and a submission during which it kills the evaluator.
-- `npm run test:e2e` in CodeDexFrontend uses the running system like a person: it signs up, gets a wrong answer, submits again and solves the problem. It also writes a problem, publishes it as an admin, solves it and looks for all of that in the audit log. It bookmarks, annotates and lists problems, writes posts and comments, and hides a reported one, too. It plays a whole contest with a copied solution, from the draft to the ratings and a virtual contest. That turns on maintenance for a moment, so don't run it at the same time as `test.sh`.
+- `npm run test:e2e` in CodeDexFrontend uses the running system like a person: it signs up, gets a wrong answer, submits again and solves the problem. It also writes a problem, publishes it as an admin, solves it and looks for all of that in the audit log. It bookmarks, annotates and lists problems, writes posts and comments, and hides a reported one, too. It gets notifications live and by email. It plays a whole contest with a copied solution, from the draft to the ratings and a virtual contest. That turns on maintenance for a moment, so don't run it at the same time as `test.sh`.
 - Both of these create accounts, and only 20 an hour are allowed from one address. Together they need 12, so the second time within an hour can fail.
 - Every repository has a linter: `npm run lint`. All but the frontend also have unit tests: `npm test`.
