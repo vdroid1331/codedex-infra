@@ -1,6 +1,6 @@
 # CodeDex
 
-An online judge: submit code in C, C++, Java, Python, JavaScript or TypeScript, watch it being judged live, and get a verdict.
+An online judge: submit code in C, C++, Go, Java, Python, JavaScript or TypeScript, watch it being judged live, and get a verdict.
 
 Each service has its own repository. This one explains how they fit together and how to run them.
 
@@ -99,7 +99,7 @@ Containers can't reach a service that runs outside of them, so to work on the pr
 
 ## Tests
 
-- `./scripts/test.sh` tests the running system: the gateway, an account from the email to logging out, every role on every protected endpoint, 51 programs with known verdicts, Run, the reference solutions of all sample problems in every language, and a submission during which it kills the evaluator.
+- `./scripts/test.sh` tests the running system: the gateway, an account from the email to logging out, every role on every protected endpoint, 61 programs with known verdicts, Run, the reference solutions of all sample problems in every language, and a submission during which it kills the evaluator.
 - `npm run test:e2e` in CodeDexFrontend uses the running system like a person: it signs up, gets a wrong answer, submits again and solves the problem. It also writes a problem, publishes it as an admin, solves it and looks for all of that in the audit log. It bookmarks, annotates and lists problems, writes posts and comments, and hides a reported one, too. It plays a whole contest with a copied solution, from the draft to the ratings and a virtual contest. That turns on maintenance for a moment, so don't run it at the same time as `test.sh`.
 - Both of these create accounts, and only 20 an hour are allowed from one address. Together they need 12, so the second time within an hour can fail.
 - Every repository has a linter: `npm run lint`. All but the frontend also have unit tests: `npm test`.
