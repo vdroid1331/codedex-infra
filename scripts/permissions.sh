@@ -77,6 +77,23 @@ try DELETE "lists/$nothing" ''                           401 404 404 404 404 404
 try PUT  "lists/$list/curated" '{}'                      401 403 403 403 400 400
 try PUT  "lists/$list/hidden" '{}'                       401 403 403 400 400 400
 
+# Reports have to be about something that exists, so these change nothing
+try GET  posts ''                                        200 200 200 200 200 200
+try POST posts '{}'                                      401 400 400 400 400 400
+try GET  "posts/$nothing" ''                             404 404 404 404 404 404
+try PUT  "posts/$nothing" '{"title":"a","body":"b"}'     401 404 404 404 404 404
+try DELETE "posts/$nothing" ''                           401 404 404 404 404 404
+try PUT  "posts/$nothing/vote" '{"value":1}'             401 404 404 404 404 404
+try POST "posts/$nothing/comments" '{"body":"a"}'        401 404 404 404 404 404
+try POST "posts/$nothing/reports" '{"reason":"spam"}'    401 404 404 404 404 404
+try PUT  "posts/$nothing/hidden" '{"isHidden":true}'     401 403 403 404 404 404
+try GET  "comments/$nothing/replies" ''                  404 404 404 404 404 404
+try DELETE "comments/$nothing" ''                        401 404 404 404 404 404
+try PUT  "comments/$nothing/hidden" '{"isHidden":true}'  401 403 403 404 404 404
+try GET  my-warnings ''                                  401 200 200 200 200 200
+try GET  admin/reports ''                                401 403 403 200 200 200
+try PUT  "admin/reports/$nothing" '{"decision":"hide"}'  401 403 403 404 404 404
+
 # A wrong version, an unknown id or an empty body, so that nothing is changed
 try GET  admin/problems ''                               401 403 200 403 200 200
 try POST admin/problems '{}'                             401 403 400 403 400 400
