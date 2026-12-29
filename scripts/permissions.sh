@@ -94,6 +94,14 @@ try GET  my-warnings ''                                  401 200 200 200 200 200
 try GET  admin/reports ''                                401 403 403 200 200 200
 try PUT  "admin/reports/$nothing" '{"decision":"hide"}'  401 403 403 404 404 404
 
+# Only for real accounts, which these are not
+try GET  notifications ''                                401 404 404 404 404 404
+try GET  notifications/unread-count ''                   401 404 404 404 404 404
+try PUT  "notifications/$nothing/read" ''                401 404 404 404 404 404
+try PUT  notifications/read ''                           401 404 404 404 404 404
+try GET  notifications/settings ''                       401 404 404 404 404 404
+try PUT  notifications/settings '{}'                     401 404 404 404 404 404
+
 # Of a contest that doesn't exist
 try GET  contests ''                                     200 200 200 200 200 200
 try POST "contests/$nothing/registration" ''             401 404 404 404 404 404
