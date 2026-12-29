@@ -178,6 +178,38 @@ services:
       <<: *healthcheck
       test: [CMD, wget, -qO-, "http://127.0.0.1:3003/health"]
 
+  # Explains and coaches with a language model. Without it, everything else works as before
+  ai:
+    <<: *service
+    build: ../codedex-ai-service
+    image: codedex-ai
+    environment:
+      <<: *auth
+      PORT: 3005
+      ATLAS_DB_URL: mongodb://mongo:27017/codedex_ai
+      REDIS_HOST: redis
+      PROBLEM_SERVICE_URL: http://problem:3000
+      SUBMISSION_SERVICE_URL: http://submission:3001
+      AI_MOCK: ${AI_MOCK:-}
+      AI_USER_DAILY_LIMIT: ${AI_USER_DAILY_LIMIT:-}
+      AI_PER_MINUTE: ${AI_PER_MINUTE:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+      GEMINI_DAILY_LIMIT: ${GEMINI_DAILY_LIMIT:-}
+      GEMINI_OVERFLOW_MODEL: ${GEMINI_OVERFLOW_MODEL:-}
+      GEMINI_OVERFLOW_DAILY_LIMIT: ${GEMINI_OVERFLOW_DAILY_LIMIT:-}
+      OPENAI_ENABLED: ${OPENAI_ENABLED:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+      OPENAI_FREE_TOKENS: ${OPENAI_FREE_TOKENS:-}
+    ports: ["127.0.0.1:${AI_PORT:-3005}:3005"]
+    depends_on:
+      mongo: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      <<: *healthcheck
+      test: [CMD, wget, -qO-, "http://127.0.0.1:3005/health"]
+
   web:
     <<: *service
     build: ../CodeDexFrontend
@@ -196,6 +228,7 @@ services:
       problem: { condition: service_healthy }
       submission: { condition: service_healthy }
       socket: { condition: service_healthy }
+      ai: { condition: service_started } # the rest works without it
       web: { condition: service_healthy }
     healthcheck:
       <<: *healthcheck

@@ -116,6 +116,11 @@ try POST interviews '{}'                                 401 400 400 400 400 400
 try GET  "interviews/$nothing" ''                        401 404 404 404 404 404
 try POST "interviews/$nothing/end" ''                    401 404 404 404 404 404
 
+try GET  ai/allowance ''                                 401 200 200 200 200 200
+try POST ai/feedback '{}'                                401 400 400 400 400 400
+try GET  "ai/feedback/$nothing" ''                       401 404 404 404 404 404
+try GET  admin/ai ''                                     401 403 403 403 200 200
+
 # Of a contest that doesn't exist
 try GET  contests ''                                     200 200 200 200 200 200
 try POST "contests/$nothing/registration" ''             401 404 404 404 404 404
@@ -177,5 +182,7 @@ direct problem 3000 POST /internal/problems/publish-reserved
 direct problem 3000 POST /internal/problems/pick
 direct auth 3004 POST /internal/audit-logs
 direct submission 3001 GET "/internal/users/$nothing/progress"
+direct problem 3000 GET "/internal/problems/$problem/public"
+direct submission 3001 GET "/internal/users/$nothing/help?problemId=$problem"
 direct socket 3003 POST /sendPayload
 exit $failed
