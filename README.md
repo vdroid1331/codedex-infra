@@ -1,6 +1,6 @@
 # CodeDex
 
-An online judge: submit code in C++, Java or Python, watch it being judged live, and get a verdict.
+An online judge: submit code in C, C++, Java, Python, JavaScript or TypeScript, watch it being judged live, and get a verdict.
 
 Each service has its own repository. This one explains how they fit together and how to run them.
 
@@ -72,6 +72,8 @@ docker compose up --build
 
 Then open http://localhost:8080. `setup.sh` clones the other repositories next to this one and makes a `.env` with new keys. After an update, run it again: it adds what is new and changes nothing else. The first start adds 13 sample problems and a study plan, and downloads about 3 GB of compiler images in the background: the first submission in each language waits for its image.
 
+If an admin has changed any setting before an update that brings new languages, those stay off until they are turned on at http://localhost:8080/admin/judge. Sample problems get the new languages by themselves, unless somebody changed them.
+
 To run or submit code, create an account. The email with the link doesn't leave your computer: open it at http://localhost:8025. This makes you an admin, once you turn on two-factor login in the settings:
 
 ```bash
@@ -97,7 +99,7 @@ Containers can't reach a service that runs outside of them, so to work on the pr
 
 ## Tests
 
-- `./scripts/test.sh` tests the running system: the gateway, an account from the email to logging out, every role on every protected endpoint, 29 programs with known verdicts, Run, the reference solutions of all sample problems in every language, and a submission during which it kills the evaluator.
+- `./scripts/test.sh` tests the running system: the gateway, an account from the email to logging out, every role on every protected endpoint, 51 programs with known verdicts, Run, the reference solutions of all sample problems in every language, and a submission during which it kills the evaluator.
 - `npm run test:e2e` in CodeDexFrontend uses the running system like a person: it signs up, gets a wrong answer, submits again and solves the problem. It also writes a problem, publishes it as an admin, solves it and looks for all of that in the audit log. It bookmarks, annotates and lists problems, writes posts and comments, and hides a reported one, too. It plays a whole contest with a copied solution, from the draft to the ratings and a virtual contest. That turns on maintenance for a moment, so don't run it at the same time as `test.sh`.
 - Both of these create accounts, and only 20 an hour are allowed from one address. Together they need 12, so the second time within an hour can fail.
 - Every repository has a linter: `npm run lint`. All but the frontend also have unit tests: `npm test`.

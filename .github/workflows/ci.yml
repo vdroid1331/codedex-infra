@@ -17,7 +17,7 @@ jobs:
           path: codedex-infra
       - run: codedex-infra/scripts/setup.sh
       - name: Pull the compiler images
-        run: printf '%s\n' gcc:14 eclipse-temurin:21-jdk python:3.12-slim | xargs -P 3 -n 1 docker pull --quiet
+        run: printf '%s\n' gcc:14 eclipse-temurin:21-jdk python:3.12-slim node:24.24.0-slim | xargs -P 3 -n 1 docker pull --quiet
       - run: docker compose up --build --detach --wait --wait-timeout 300 gateway evaluator
         working-directory: codedex-infra
       - run: docker compose run --rm seed
