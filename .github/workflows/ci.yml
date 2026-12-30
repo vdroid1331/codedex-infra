@@ -19,7 +19,7 @@ jobs:
           path: codedex-infra
       - run: codedex-infra/scripts/setup.sh
       - name: Pull the compiler images
-        run: printf '%s\n' gcc:14 eclipse-temurin:21-jdk python:3.12-slim node:24.24.0-slim golang:1.27.5-alpine debian:trixie-slim postgres:18-trixie | xargs -P 3 -n 1 docker pull --quiet
+        run: printf '%s\n' gcc:14 eclipse-temurin:21-jdk python:3.12-slim node:24.24.0-slim golang:1.27.5-alpine debian:trixie-slim postgres:18-trixie mysql:9.7 | xargs -P 3 -n 1 docker pull --quiet
       - run: npm test
         working-directory: codedex-infra/mock-payments
       - run: docker compose up --build --detach --wait --wait-timeout 300 gateway evaluator

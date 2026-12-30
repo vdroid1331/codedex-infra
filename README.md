@@ -1,6 +1,6 @@
 # CodeDex
 
-An online judge: submit code in C, C++, Go, Java, Python, JavaScript, TypeScript or SQL, watch it being judged live, and get a verdict.
+An online judge: submit code in C, C++, Go, Java, Python, JavaScript, TypeScript, SQL (PostgreSQL and MySQL) or Pandas, watch it being judged live, and get a verdict.
 
 Each service has its own repository. This one explains how they fit together and how to run them.
 
@@ -47,7 +47,7 @@ Every change by an admin or setter is written to the audit log before it happens
 
 ## Practicing
 
-Accepted submissions make streaks and badges, and show how their time and memory compare with others. Everyone gets the same problem of the day. Problems can be bookmarked, annotated and collected in lists, which become study plans with sections. Below each problem are similar ones, and after solving it, those to try next. The AI service helps to find them by comparing the statements. Without it, they are those with the same tags.
+Accepted submissions make streaks and badges, visits, daily problems and contests give coins for the store, and submissions show how their time and memory compare with others. Everyone gets the same problem of the day. Problems can be bookmarked, annotated and collected in lists, which become study plans with sections. Once the problems of LeetCode are imported, there are its own plans, and those of NeetCode and Striver (TUF), too. Below each problem are similar ones, and after solving it, those to try next. The AI service helps to find them by comparing the statements. Without it, they are those with the same tags.
 
 ## Contests
 
@@ -80,7 +80,7 @@ It is off until `.env` has a `GEMINI_API_KEY`, which is free. The [README of the
 
 ## SQL problems
 
-A solution is a query for PostgreSQL. The evaluator starts a database in the sandbox of each submission, makes the tables of a test, and compares what the query finds with the expected rows.
+A solution is a query for PostgreSQL or MySQL, or a function in Python that uses Pandas. The evaluator starts a database in the sandbox of each submission, or reads the tables into DataFrames, and compares what the solution finds with the expected rows.
 
 ## Premium
 
@@ -88,11 +88,13 @@ A solution is a query for PostgreSQL. The evaluator starts a database in the san
 2. The provider tells the auth service with a signed webhook how the payment went. Only that counts, and not that the user came back.
 3. The next access token has the permission `premium:use`: for companies of problems, interviews of a company, and as many interviews as the user likes.
 
+Users can also swap coins for a month of premium, or for a day that is missing in their streak. Nobody can buy coins.
+
 `mock-payments` plays the part of the provider. **No money moves**: whoever opens a payment decides how it ends. It must never be used for a real site. A real provider needs one more implementation of `PaymentProvider` in the auth service.
 
 ## Discussing
 
-Users write posts, ask questions and share solutions once theirs was accepted. Others vote, comment, reply and report. Moderators see the reports in the admin panel, where they can hide something, warn its author or suspend them.
+Users write about interviews, offers, careers and studying, ask questions, and share solutions once theirs was accepted. Posts about interviews and offers name the company, the role and what was asked or paid, can be found by company, and can be written without a name. Each problem also has its own comments. Others vote, comment, reply and report. Moderators see the reports in the admin panel, where they can hide something, warn its author or suspend them.
 
 ## Notifications
 
@@ -112,7 +114,7 @@ cd codedex-infra
 docker compose up --build
 ```
 
-Then open http://localhost:8080. `setup.sh` clones the other repositories next to this one and makes a `.env` with new keys. After an update, run it again: it adds what is new and changes nothing else. The first start adds 17 sample problems and a study plan, and downloads about 3 GB of compiler images in the background: the first submission in each language waits for its image.
+Then open http://localhost:8080. `setup.sh` clones the other repositories next to this one and makes a `.env` with new keys. After an update, run it again: it adds what is new and changes nothing else. The first start adds 38 sample problems, 25 of them about databases, and two study plans, and downloads about 3 GB of compiler images in the background: the first submission in each language waits for its image.
 
 If an admin has changed any setting before an update that brings new languages, those stay off until they are turned on at http://localhost:8080/admin/judge. Sample problems get the new languages by themselves, unless somebody changed them.
 
@@ -142,7 +144,7 @@ Containers can't reach a service that runs outside of them, so to work on the pr
 
 ## Tests
 
-- `./scripts/test.sh` tests the running system: the gateway, an account from the email to logging out, every role on every protected endpoint, 70 programs with known verdicts, Run, the reference solutions of all sample problems in every language, and a submission during which it kills the evaluator. With `AI_MOCK=true`, it also asks for AI feedback, talks to the interviewer, gets a draft and tests, checks that similar problems are found by their text, and stops the AI service to see that judging goes on.
+- `./scripts/test.sh` tests the running system: the gateway, an account from the email to logging out, every role on every protected endpoint, 98 programs with known verdicts, Run, the reference solutions of all sample problems in every language, and a submission during which it kills the evaluator. With `AI_MOCK=true`, it also asks for AI feedback, talks to the interviewer, gets a draft and tests, checks that similar problems are found by their text, and stops the AI service to see that judging goes on.
 - `npm run test:e2e` in CodeDexFrontend uses the running system like a person: it signs up, gets a wrong answer, submits again and solves the problem. It also writes a problem, publishes it as an admin, solves it and looks for all of that in the audit log. It bookmarks, annotates and lists problems, writes posts and comments, and hides a reported one, too. It gets notifications live and by email. It plays a whole contest with a copied solution, from the draft to the ratings and a virtual contest. It does an SQL interview, buys premium with a test payment, and writes a solution with two users at once. With `AI_MOCK=true`, it asks for hints, an explanation and a review, talks to the interviewer, and turns a draft into a problem that is ready to publish. That turns on maintenance for a moment, so don't run it at the same time as `test.sh`.
 - Both of these create accounts, and only 20 an hour are allowed from one address. Together they need 16, so the second time within an hour can fail.
 - Every repository has a linter: `npm run lint`. All but the frontend also have unit tests: `npm test`.
