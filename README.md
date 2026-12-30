@@ -36,7 +36,7 @@ If a port is taken, change it in `.env`. All ports are only open to your own com
 - **Judge** code in ten languages, each submission in a container of its own, with the verdicts AC, WA, TLE, MLE, RE, CE and IE.
 - **Live progress** over WebSockets, and **Run** with the sample tests or your own input.
 - **Accounts** with email, Google or GitHub, two-factor login, sessions that can be ended, roles and permissions.
-- **Practice**: search and filters, problem of the day, streaks, badges, coins, bookmarks, notes, lists and study plans.
+- **Practice**: search and filters, problem of the day, streaks, badges, coins, bookmarks, notes, lists and study plans, as cards with covers. With the imported problems, there are 55: two of our own, 23 known ones, such as those of LeetCode, NeetCode and Striver, and one for each of 30 companies.
 - **Contests** with frozen standings, ratings, virtual contests and a check for copied code. **Practice interviews** with a score.
 - **Discussions**, votes, reports and moderation. **Notifications** live and by email.
 - **Coding together** in one editor.
@@ -224,7 +224,7 @@ npm run seed:leetcode -- --difficulty easy --limit 50
 npm run images:leetcode                          # downloads the images of the statements
 ```
 
-`seed:leetcode` reads `data/leetcode.json`. It isn't in the repository, because the statements belong to LeetCode: use them only on your own computer. [How to make the file](https://github.com/vdroid1331/code-dex-problem-service/blob/main/scripts/leetcode/README.md).
+`seed:leetcode` reads `data/leetcode.json`, which has 4,152 problems with their numbers on LeetCode. It isn't in the repository, because the statements belong to LeetCode: use them only on your own computer. [How to make the file](https://github.com/vdroid1331/code-dex-problem-service/blob/main/scripts/leetcode/README.md).
 
 Problems keep their ids in an update, so submissions, lists and comments stay. Problems that were changed in the admin panel are left alone.
 
@@ -267,7 +267,7 @@ mongodump --uri "$ATLAS_DB_URL" --archive=backup.gz --gzip
 mongorestore --uri "$ATLAS_DB_URL" --archive=backup.gz --gzip --drop   # replaces what is there
 ```
 
-The [free cluster](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) has 0.5 GB. All 3,690 imported problems and the samples need about 155 MB of it. It is paused after 30 days without a connection.
+The [free cluster](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) has 0.5 GB. All 4,152 imported problems and the samples need about 215 MB of it. It is paused after 30 days without a connection.
 
 ## Commands
 
