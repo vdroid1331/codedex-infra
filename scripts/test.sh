@@ -35,6 +35,10 @@ expect 200 "/api/v1/activity/000000000000000000000000"
 expect 200 /api/v1/daily
 expect 200 "/api/v1/lists?kind=curated"
 expect 200 /api/v1/posts
+expect 200 /api/v1/posts/companies
+expect 200 /api/v1/problems/tags/counts
+expect 200 '/api/v1/activity/acceptance?problemIds=000000000000000000000000'
+expect 400 '/api/v1/activity/acceptance?problemIds=x'
 expect 200 "/api/v1/contests?list=past"
 expect 404 /api/v1/contests/000000000000000000000000
 expect 200 /api/v1/ratings

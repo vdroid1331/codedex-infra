@@ -92,7 +92,7 @@ A solution is a query for PostgreSQL or MySQL, or a function in Python that uses
 
 ## Discussing
 
-Users write posts, ask questions and share solutions once theirs was accepted. Others vote, comment, reply and report. Moderators see the reports in the admin panel, where they can hide something, warn its author or suspend them.
+Users write about interviews, offers, careers and studying, ask questions, and share solutions once theirs was accepted. Posts about interviews and offers name the company, the role and what was asked or paid, can be found by company, and can be written without a name. Each problem also has its own comments. Others vote, comment, reply and report. Moderators see the reports in the admin panel, where they can hide something, warn its author or suspend them.
 
 ## Notifications
 
@@ -112,7 +112,7 @@ cd codedex-infra
 docker compose up --build
 ```
 
-Then open http://localhost:8080. `setup.sh` clones the other repositories next to this one and makes a `.env` with new keys. After an update, run it again: it adds what is new and changes nothing else. The first start adds 17 sample problems and a study plan, and downloads about 3 GB of compiler images in the background: the first submission in each language waits for its image.
+Then open http://localhost:8080. `setup.sh` clones the other repositories next to this one and makes a `.env` with new keys. After an update, run it again: it adds what is new and changes nothing else. The first start adds 38 sample problems, 25 of them about databases, and two study plans, and downloads about 3 GB of compiler images in the background: the first submission in each language waits for its image.
 
 If an admin has changed any setting before an update that brings new languages, those stay off until they are turned on at http://localhost:8080/admin/judge. Sample problems get the new languages by themselves, unless somebody changed them.
 
