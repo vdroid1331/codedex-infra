@@ -1,8 +1,90 @@
 # CodeDex
 
-An online judge: submit code in C, C++, Go, Java, Python, JavaScript, TypeScript, SQL (PostgreSQL and MySQL) or Pandas, watch it being judged live, and get a verdict.
+An online judge like LeetCode: submit code in C, C++, Go, Java, Python, JavaScript, TypeScript, SQL (PostgreSQL and MySQL) or Pandas, watch it being judged live, and get a verdict. Around it are contests, study plans, practice interviews, discussions, coding together, AI feedback and an admin panel.
 
 Each service has its own repository. This one explains how they fit together and how to run them.
+
+**Contents:** [Quick start](#quick-start) · [What it can do](#what-it-can-do) · [Tech stack](#tech-stack) · [Architecture](#architecture) · [Using it](#using-it) · [Settings](#settings) · [Problems and seeding](#problems-and-seeding) · [MongoDB Atlas](#mongodb-atlas) · [Commands](#commands) · [Logs](#logs) · [Tests](#tests) · [Working on a service](#working-on-a-service) · [How it works](#how-it-works) · [Deploying it for free](#deploying-it-for-free) · [When something goes wrong](#when-something-goes-wrong)
+
+## Quick start
+
+You need Docker, Git and OpenSSL, about 15 GB of disk space, and 6 GB of memory for Docker.
+
+```bash
+git clone https://github.com/vdroid1331/codedex-infra.git
+cd codedex-infra
+./scripts/setup.sh
+docker compose up --build --detach
+```
+
+Then open http://localhost:8080. `setup.sh` clones the other repositories next to this one and makes a `.env` with new keys. After an update, run it again: it adds what is new and changes nothing else.
+
+The first start adds 38 sample problems, 25 of them about databases, and two study plans. It downloads and builds the compiler images in the background: the first submission in each language waits for its image.
+
+If a port is taken, change it in `.env`. All ports are only open to your own computer.
+
+| Address | What |
+|---|---|
+| http://localhost:8080 | The app, through the gateway |
+| http://localhost:8080/admin | The admin panel, for those who may use it |
+| http://localhost:8025 | Emails that CodeDex sent. None of them leaves your computer |
+| http://localhost:8026 | Test payments, where they can be refunded |
+| http://localhost:3000/health to 3005 | What each service depends on, and whether it works |
+
+## What it can do
+
+- **Judge** code in ten languages, each submission in a container of its own, with the verdicts AC, WA, TLE, MLE, RE, CE and IE.
+- **Live progress** over WebSockets, and **Run** with the sample tests or your own input.
+- **Accounts** with email, Google or GitHub, two-factor login, sessions that can be ended, roles and permissions.
+- **Practice**: search and filters, problem of the day, streaks, badges, coins, bookmarks, notes, lists and study plans.
+- **Contests** with frozen standings, ratings, virtual contests and a check for copied code. **Practice interviews** with a score.
+- **Discussions**, votes, reports and moderation. **Notifications** live and by email.
+- **Coding together** in one editor.
+- **AI feedback**: hints, explanations and reviews by a free Gemini model. Off without a key.
+- **Admin panel**: write, validate, review and publish problems, users, roles, queues, settings, and an audit log.
+
+## Tech stack
+
+| Part | What is used |
+|---|---|
+| Frontend | React 18, TypeScript, Vite, Tailwind CSS with DaisyUI, TanStack Query, React Router, Monaco and Ace editors, Yjs, Socket.io client |
+| Services | Node.js 24. Express for problems, the evaluator and sockets, Fastify for accounts, submissions and AI. TypeScript or JavaScript |
+| Data | MongoDB 8 with Mongoose, one database per service. Redis 8 for queues, pub/sub, caches, limits and standings |
+| Messages | BullMQ queues, Redis pub/sub, Socket.io, REST between services |
+| Judge | Docker containers through dockerode. GCC 14, Java 21, Python 3.12, Node.js 24, Go, PostgreSQL 18, MySQL 9, Pandas |
+| Security | Ed25519 access tokens (jose), Argon2id passwords, TOTP, checks of all input with Zod, clean HTML with sanitize-html |
+| AI | Gemini, OpenAI as an option, behind one interface |
+| Operation | Docker Compose, Nginx gateway, pino logs, Mailpit, GitHub Actions |
+| Tests | Node's test runner, a full test of the running system, Playwright |
+
+Everything runs for free on your own computer.
+
+## Architecture
+
+```mermaid
+flowchart TB
+    browser["Browser<br/>React app"]
+    gateway["Nginx gateway :8080<br/>routes, limits, request ids"]
+    browser -->|"HTTP and WebSocket"| gateway
+
+    gateway --> web["Web<br/>static files"]
+    gateway --> auth["Auth :3004<br/>accounts, premium,<br/>notifications"]
+    gateway --> problem["Problem :3000<br/>problems, lists,<br/>discussions"]
+    gateway --> submission["Submission :3001<br/>submissions, contests,<br/>interviews"]
+    gateway --> socket["Socket :3003<br/>live updates,<br/>coding together"]
+    gateway --> ai["AI :3005<br/>hints, reviews"]
+
+    submission <-->|"queues"| redis[("Redis<br/>queues, pub/sub,<br/>caches, limits")]
+    redis <-->|"jobs, verdicts"| evaluator["Evaluator :3002<br/>judges code"]
+    evaluator -->|"starts"| sandbox["One container<br/>per submission"]
+    redis -->|"pub/sub"| socket
+    ai <--> redis
+    ai --> gemini["Gemini API"]
+
+    auth & problem & submission & ai --> mongo[("MongoDB<br/>a database for each")]
+```
+
+The gateway is the only way in. Services call each other over REST when they need an answer now, use queues for work that must not get lost, and pub/sub for live updates that may.
 
 | Repository | What it does | Port |
 |---|---|---|
@@ -16,7 +98,241 @@ Each service has its own repository. This one explains how they fit together and
 | [codedex-shared](https://github.com/vdroid1331/codedex-shared) | Message formats and server code that the services share | |
 | codedex-infra | This repository: Docker Compose, the Nginx gateway, a test payment provider and the full test | 8080 |
 
-## How a submission is judged
+### What happens when you submit
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User as Browser
+    participant S as Submission service
+    participant P as Problem service
+    participant R as Redis
+    participant E as Evaluator
+    participant W as Socket service
+
+    User->>S: POST /api/v1/submissions
+    S->>P: driver code of the problem
+    S->>S: save as PENDING
+    S->>R: job in SubmissionQueue
+    S-->>User: 201 with the id
+    R->>E: next job
+    E->>P: tests, unless this version is cached
+    E->>E: container: compile once, run each test
+    E-)R: progress (pub/sub)
+    R-)W: progress
+    W-)User: 3 of 20 tests
+    E->>R: verdict in EvaluationQueue
+    R->>S: verdict
+    S->>S: save it, the first one counts
+    S->>W: POST /sendPayload
+    W-)User: Accepted
+```
+
+### What happens when you log in
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User as Browser
+    participant A as Auth service
+    participant O as Any other service
+    participant R as Redis
+
+    User->>A: email and password
+    A->>A: check the Argon2id hash
+    A-->>User: access token (15 minutes), refresh token as HttpOnly cookie
+    User->>O: request with the access token
+    O->>O: check the signature with the public key
+    O->>R: was this token or session ended early?
+    O-->>User: answer
+    User->>A: POST /refresh with the cookie
+    A->>A: replace the refresh token. If an old one comes back, end the session
+    A-->>User: new access token
+```
+
+### Life of a submission
+
+```mermaid
+stateDiagram-v2
+    [*] --> PENDING: saved, job added
+    PENDING --> RUNNING: evaluator starts
+    RUNNING --> Verdict: AC, WA, TLE, MLE, RE or CE
+    PENDING --> PENDING: lost job is queued again
+    RUNNING --> PENDING: evaluator crashed
+    PENDING --> IE: lost 3 times
+    Verdict --> [*]
+    IE --> [*]
+```
+
+## Using it
+
+1. **Make an account** at http://localhost:8080/register. Open the email at http://localhost:8025 and click its link.
+2. **Solve a problem**: choose one, write code, press **Run** to try the samples and **Submit** to be judged. The result appears live. Every submission has a page, from which its code can go back into the editor.
+3. **Become an admin**: turn on two-factor login in the settings with an authenticator app, then run
+
+   ```bash
+   docker compose exec auth node dist/cli.js roles you@example.com super-admin
+   ```
+
+   and log in again. The admin panel is at http://localhost:8080/admin. Without two-factor login, the role gives no permissions.
+4. **Write a problem** in the admin panel: statement, code around the solution, reference solution and tests. Validate it, ask for a review and publish it.
+5. **Hold a contest**: reserve problems, make the contest, let users register. Update the ratings after the end.
+6. **Try premium**: buy it on the premium page and choose how the test payment ends. No money moves.
+7. **Turn on AI feedback**: put a `GEMINI_API_KEY` into `.env`, or `AI_MOCK=true` for made-up answers, and run `docker compose up --detach`.
+8. **Code together**: open a room on the page of a problem and send its link to another user.
+
+If an admin has changed any setting before an update that brings new languages, those stay off until they are turned on at http://localhost:8080/admin/judge. Sample problems get the new languages by themselves, unless somebody changed them.
+
+## Settings
+
+All of them are in `.env`, which `setup.sh` makes and Git ignores. After a change, run `docker compose up --detach`. Put values with special characters in single quotes.
+
+| Variable | Needed | What it does |
+|---|---|---|
+| `INTERNAL_API_KEY` | made by `setup.sh` | Services prove with it who they are |
+| `AUTH_SECRET` | made by `setup.sh` | Encrypts signing keys and two-factor secrets in the database. **Keep it**: without it, they can't be read |
+| `PAYMENT_KEY`, `PAYMENT_WEBHOOK_SECRET` | made by `setup.sh` | For the test payments |
+| `GEMINI_API_KEY` | no | Turns on AI feedback. Free at https://aistudio.google.com/apikey |
+| `AI_MOCK` | no | `true` gives made-up AI answers without a key |
+| `AI_PER_MINUTE`, `AI_USER_DAILY_LIMIT`, `GEMINI_…_LIMIT` | no | Keep the AI below the free limits |
+| `WORKER_CONCURRENCY` | no | How many submissions are judged at once. 2 by default |
+| `AUTH_DB_URL`, `PROBLEM_DB_URL`, `SUBMISSION_DB_URL`, `AI_DB_URL` | no | Databases somewhere else, see [MongoDB Atlas](#mongodb-atlas) |
+| `PUBLIC_URL` | no | Where the browser opens the app, if not at `http://localhost:8080` |
+| `SMTP_URL`, `MAIL_FROM` | no | Sends real emails, such as `smtp://user:password@smtp.example.com:587`. Without it, Mailpit catches them |
+| `GOOGLE_CLIENT_ID`, `GITHUB_CLIENT_ID` and their `_SECRET` | no | Login with Google and GitHub, see the [README of the auth service](https://github.com/vdroid1331/codedex-auth-service) |
+| `GATEWAY_PORT` and the other `_PORT` | no | Ports on this computer |
+
+## Problems and seeding
+
+The sample problems are added by themselves. To do it by hand, or to add thousands more, use the problem service. It needs Node.js 24:
+
+```bash
+cd ../code-dex-problem-service
+npm install
+```
+
+The scripts write to `ATLAS_DB_URL`: from the command, or else from the `.env` of the problem service. **Always look with `--dry-run` first**: it says which database would change, and changes nothing.
+
+```bash
+export ATLAS_DB_URL=mongodb://localhost:27018/codedex_problems   # the database in Docker
+npm run seed                                     # samples and study plans, also over changed ones
+npm run seed -- --only-new                       # only what isn't there yet
+npm run seed:leetcode -- --dry-run               # which database, and how many problems
+npm run seed:leetcode                            # adds the imported problems and study plans
+npm run seed:leetcode -- --update                # also gives older imports new tests and languages
+npm run seed:leetcode -- --difficulty easy --limit 50
+npm run images:leetcode                          # downloads the images of the statements
+```
+
+`seed:leetcode` reads `data/leetcode.json`. It isn't in the repository, because the statements belong to LeetCode: use them only on your own computer. [How to make the file](https://github.com/vdroid1331/code-dex-problem-service/blob/main/scripts/leetcode/README.md).
+
+Problems keep their ids in an update, so submissions, lists and comments stay. Problems that were changed in the admin panel are left alone.
+
+## MongoDB Atlas
+
+CodeDex uses the MongoDB in Docker, unless you tell it otherwise. To use the free cluster of [Atlas](https://www.mongodb.com/cloud/atlas/register):
+
+1. Make a free cluster and a database user, and allow your address under **Network Access**.
+2. Copy the connection string from **Connect → Drivers**. Characters such as `@`, `:` or `/` in the password have to be [URL-encoded](https://developer.mozilla.org/docs/Glossary/Percent-encoding).
+3. Write the name of the database between the host and the `?`. Without one, MongoDB uses the database `test`.
+
+**Seed it.** Put the address into `code-dex-problem-service/.env`:
+
+```bash
+ATLAS_DB_URL='mongodb+srv://user:password@cluster0.example.mongodb.net/codedex_problems?retryWrites=true&w=majority'
+```
+
+Then, in that folder:
+
+```bash
+unset ATLAS_DB_URL                    # or the shell's value would win over .env
+npm run seed:leetcode -- --dry-run    # check that it names your cluster
+npm run seed:leetcode -- --update     # import, and update what is there
+npm run seed -- --only-new            # sample problems
+```
+
+**Let CodeDex use it.** Put the same address into `codedex-infra/.env`, and run `docker compose up --detach`:
+
+```bash
+PROBLEM_DB_URL='mongodb+srv://user:password@cluster0.example.mongodb.net/codedex_problems?retryWrites=true&w=majority'
+```
+
+`AUTH_DB_URL`, `SUBMISSION_DB_URL` and `AI_DB_URL` work in the same way. Each needs **another database name**. The databases aren't copied: a problem has another id in each of them, so submissions and lists that belong to the problems in Docker don't fit those in Atlas. Decide before you use it for real, or start with empty ones.
+
+**Back it up and restore it**, with the [database tools](https://www.mongodb.com/docs/database-tools/):
+
+```bash
+export ATLAS_DB_URL='mongodb+srv://...'   # the address from .env. Without it, these use a database on your computer
+mongodump --uri "$ATLAS_DB_URL" --archive=backup.gz --gzip
+mongorestore --uri "$ATLAS_DB_URL" --archive=backup.gz --gzip --drop   # replaces what is there
+```
+
+The [free cluster](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) has 0.5 GB. All 3,618 imported problems and the samples need about 155 MB of it. It is paused after 30 days without a connection.
+
+## Commands
+
+In `codedex-infra`:
+
+| Command | What it does |
+|---|---|
+| `docker compose up --build --detach` | Starts everything, with the newest code of the folders |
+| `docker compose ps` | What runs, and whether it is healthy |
+| `docker compose logs --follow submission evaluator` | Logs of some services |
+| `docker compose restart problem` | Restarts one service |
+| `docker compose up --build --detach problem` | Builds and starts one service again |
+| `docker compose stop` | Stops everything. The data stays |
+| `docker compose down` | Also removes the containers. The data stays |
+| `docker compose down --volumes` | **Also deletes all data** |
+| `docker compose exec auth node dist/cli.js roles EMAIL super-admin` | Gives a user a role |
+| `docker compose exec mongo mongosh codedex_problems` | Opens a database |
+| `docker compose exec redis redis-cli` | Opens Redis |
+| `docker compose run --rm seed` | Adds missing sample problems |
+| `./scripts/test.sh` | Tests the running system |
+
+To update, pull every repository and start again:
+
+```bash
+for folder in ../*/; do [ -d "$folder/.git" ] && git -C "$folder" pull --ff-only; done
+./scripts/setup.sh
+docker compose up --build --detach
+```
+
+## Logs
+
+Every service writes one JSON object per line, with the same fields: `level`, `time`, `service`, `requestId`, `msg`, and for requests the method, path, status and duration. The gateway does the same.
+
+The gateway gives each request an id and returns it as `X-Request-ID`. It travels through all calls and queues, so this shows everything that happened to one submission:
+
+```bash
+docker compose logs --no-log-prefix | grep REQUEST_ID
+```
+
+Only errors:
+
+```bash
+docker compose logs --no-log-prefix | grep -E '"level":"(error|fatal)"'
+```
+
+Passwords, tokens, code and the query of an address are not logged. Docker keeps at most 30 MB per container. `LOG_LEVEL=debug` shows more when a service runs outside of Docker. There is no central place to search logs, and there are no metrics yet.
+
+## Tests
+
+- `./scripts/test.sh` tests the running system: the gateway, an account from the email to logging out, every role on every protected endpoint, 108 programs with known verdicts, Run, the reference solutions of all sample problems in every language, and a submission during which it kills the evaluator. With `AI_MOCK=true`, it also asks for AI feedback, talks to the interviewer, gets a draft and tests, checks that similar problems are found by their text, and stops the AI service to see that judging goes on.
+- `npm run test:e2e` in CodeDexFrontend uses the running system like a person: it signs up, gets a wrong answer, submits again and solves the problem. It also writes a problem, publishes it as an admin, solves it and looks for all of that in the audit log. It bookmarks, annotates and lists problems, writes posts and comments, and hides a reported one, too. It gets notifications live and by email. It plays a whole contest with a copied solution, from the draft to the ratings and a virtual contest. It does an SQL interview, buys premium with a test payment, and writes a solution with two users at once. With `AI_MOCK=true`, it asks for hints, an explanation and a review, talks to the interviewer, and turns a draft into a problem that is ready to publish. That turns on maintenance for a moment, so don't run it at the same time as `test.sh`.
+- Both of these create accounts, and only 20 an hour are allowed from one address. Together they need 16, so the second time within an hour can fail.
+- Every repository has a linter: `npm run lint`. All but the frontend also have unit tests: `npm test`.
+
+## Working on a service
+
+1. Start everything, then stop the one you are working on, such as `docker compose stop problem`.
+2. You need Node.js 24. In its folder, run `npm install`, copy `.env.example` to `.env` and fill it in. `INTERNAL_API_KEY` and `AUTH_SECRET` are the ones in this folder's `.env`. From outside the containers, MongoDB is on port 27018 and Redis on 6380.
+3. Start it with `npm run dev` (problem service and frontend) or `npm start` (the others).
+
+Containers can't reach a service that runs outside of them, so to work on the problem service, run the submission service and the evaluator outside as well. For the socket service, run the submission service outside.
+
+## How it works
+
+### How a submission is judged
 
 1. The browser posts the code to the submission service, which fetches the driver code over REST, saves the submission as `PENDING` and adds a job to `SubmissionQueue` (BullMQ).
 2. The evaluator fetches the tests, unless it has that version already. It starts a container, compiles the code once and runs it on each test case until one fails.
@@ -31,13 +347,13 @@ Progress uses pub/sub because losing an update doesn't matter. Submissions and v
 
 Every request gets an id at the gateway. It travels along with the submission, and every service logs it as `requestId`, so one submission can be followed through all of them.
 
-## Who may do what
+### Who may do what
 
 The auth service signs an access token that lists the user's permissions, for 15 minutes. Every service checks it with the public key, so getting past the gateway doesn't help anyone. If a token has to be refused earlier, such as after a suspension, the auth service writes that to Redis, where the others look.
 
 Services call each other with tokens of their own, which last a minute and work for one service. The gateway doesn't route those addresses.
 
-## How a problem is published
+### How a problem is published
 
 1. In the admin panel, a problem setter writes the statement, the code around a solution, a reference solution and the tests. Each change makes a new version.
 2. The evaluator runs the reference solution on all tests. If it passes in every language, the setter asks for a review.
@@ -45,22 +361,22 @@ Services call each other with tokens of their own, which last a minute and work 
 
 Every change by an admin or setter is written to the audit log before it happens. If it can't be written, nothing is changed.
 
-## Practicing
+### Practicing
 
 Accepted submissions make streaks and badges, visits, daily problems and contests give coins for the store, and submissions show how their time and memory compare with others. Everyone gets the same problem of the day. Problems can be bookmarked, annotated and collected in lists, which become study plans with sections. Once the problems of LeetCode are imported, there are its own plans, and those of NeetCode and Striver (TUF), too. Below each problem are similar ones, and after solving it, those to try next. The AI service helps to find them by comparing the statements. Without it, they are those with the same tags.
 
-## Contests
+### Contests
 
 1. A problem is reserved instead of published, so that nobody knows it. An admin puts it into a contest with a start, a length and points.
 2. Users register, and solve the problems when the contest starts. The standings change with every verdict, and can be frozen for the last minutes.
 3. After the end, the problems become public and all solutions are compared with each other. An admin looks at pairs that are alike, and can disqualify users.
 4. The admin updates the ratings. From then on, anyone can do the contest again as a virtual one, against the standings of that time.
 
-## Practice interviews
+### Practice interviews
 
 A user chooses a time and how many problems, and gets random ones they haven't solved, without hints or editorials. After the end, a score says how it went. The submission service has the clock, and the problem service chooses the problems.
 
-## AI feedback
+### AI feedback
 
 1. A user asks why their code failed, for hints or for a review of accepted code. The AI service gets the code from the submission service, and the public part of the problem from the problem service.
 2. If the same question was asked before, the saved answer is used. Otherwise it goes into `AIQueue`, because the free limits of the models are small.
@@ -72,17 +388,17 @@ In the admin panel, it also suggests tests, drafts problems and compares solutio
 
 It is off until `.env` has a `GEMINI_API_KEY`, which is free. The [README of the AI service](https://github.com/vdroid1331/codedex-ai-service) explains how to get one, and what Google does with the code. With `AI_MOCK=true`, the answers are made up.
 
-## Coding together
+### Coding together
 
 1. A user opens a room for a problem and sends the link to others.
 2. All write in the same editor. Each change goes through the socket service to the others, as an update of a Yjs document. Changes made at the same time merge to the same text everywhere.
 3. Redis keeps the document for 24 hours after the last change, so neither a restart nor a lost connection loses anything.
 
-## SQL problems
+### SQL problems
 
 A solution is a query for PostgreSQL or MySQL, or a function in Python that uses Pandas. The evaluator starts a database in the sandbox of each submission, or reads the tables into DataFrames, and compares what the solution finds with the expected rows.
 
-## Premium
+### Premium
 
 1. The auth service makes an order, and sends the user to the page of the payment provider.
 2. The provider tells the auth service with a signed webhook how the payment went. Only that counts, and not that the user came back.
@@ -92,59 +408,76 @@ Users can also swap coins for a month of premium, or for a day that is missing i
 
 `mock-payments` plays the part of the provider. **No money moves**: whoever opens a payment decides how it ends. It must never be used for a real site. A real provider needs one more implementation of `PaymentProvider` in the auth service.
 
-## Discussing
+### Discussing
 
 Users write about interviews, offers, careers and studying, ask questions, and share solutions once theirs was accepted. Posts about interviews and offers name the company, the role and what was asked or paid, can be found by company, and can be written without a name. Each problem also has its own comments. Others vote, comment, reply and report. Moderators see the reports in the admin panel, where they can hide something, warn its author or suspend them.
 
-## Notifications
+### Notifications
 
 1. Something happens: a comment, a reply, a decision of a moderator, a contest that starts soon, an announcement or a new rating. The service where it happens adds a job to `NotificationQueue`, and doesn't wait for it.
 2. The auth service saves the notification for each user who wants it. A job that runs again tells nobody twice.
 3. It publishes it to the Redis pub/sub channel `notification:new`. The socket service forwards it to all open tabs of the user.
 4. Users who asked for emails in the settings get one, too. A failed one is tried again.
 
-## Running it
+## Deploying it for free
 
-You need Docker, Git and OpenSSL.
+CodeDex isn't deployed anywhere. This is a plan for later, which nobody has tried yet. Providers change what is free, so look at their pages first.
 
-```bash
-git clone https://github.com/vdroid1331/codedex-infra.git
-cd codedex-infra
-./scripts/setup.sh
-docker compose up --build
-```
+**It needs a real virtual machine**, because the evaluator starts Docker containers. App platforms such as Render don't allow that, and [Render's free services also block the ports for sending email](https://render.com/docs/outbound-connections).
 
-Then open http://localhost:8080. `setup.sh` clones the other repositories next to this one and makes a `.env` with new keys. After an update, run it again: it adds what is new and changes nothing else. The first start adds 38 sample problems, 25 of them about databases, and two study plans, and downloads about 3 GB of compiler images in the background: the first submission in each language waits for its image.
+| What | Where | Free |
+|---|---|---|
+| Machine | [Oracle Cloud Always Free](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm), Ampere A1 | 2 CPUs, 12 GB of memory, 200 GB of disk. Machines that do nothing can be taken away. All images also run on ARM |
+| Smaller machine | [Google Cloud e2-micro](https://cloud.google.com/free/docs/free-cloud-features) | 1 GB of memory: too little for all of CodeDex |
+| Database | The MongoDB in Docker, or [Atlas](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) | 0.5 GB |
+| Email | [Brevo](https://www.brevo.com/free-smtp-server) | 300 a day |
+| Email | [Gmail](https://support.google.com/a/answer/176600) with an [app password](https://support.google.com/accounts/answer/185833) | For yourself and a few testers |
+| Address and HTTPS | [DuckDNS](https://www.duckdns.org) with [Caddy](https://caddyserver.com/docs/automatic-https), or a [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/) | Yes |
 
-If an admin has changed any setting before an update that brings new languages, those stay off until they are turned on at http://localhost:8080/admin/judge. Sample problems get the new languages by themselves, unless somebody changed them.
+**Email from a machine:** [Oracle blocks port 25](https://docs.oracle.com/en-us/iaas/releasenotes/changes/f7e95770-9844-43db-916c-6ccbaf2cfe24/index.htm) for new accounts, and [Google does, too, but allows 587 and 465](https://cloud.google.com/compute/docs/tutorials/sending-mail). Use port 587 with one of the providers above.
 
-To run or submit code, create an account. The email with the link doesn't leave your computer: open it at http://localhost:8025. This makes you an admin, once you turn on two-factor login in the settings:
+1. Make an Ubuntu machine (ARM, 2 CPUs, 12 GB). Open only the ports 22, 80 and 443, in the network rules of Oracle **and** in the firewall of the machine.
+2. Install [Docker](https://docs.docker.com/engine/install/ubuntu/), clone this repository and run `./scripts/setup.sh`.
+3. Point a name to the machine, such as `codedex.duckdns.org`.
+4. Set in `.env`:
 
-```bash
-docker compose exec auth node dist/cli.js roles you@example.com super-admin
-```
+   ```bash
+   PUBLIC_URL=https://codedex.duckdns.org
+   SMTP_URL='smtp://LOGIN:SMTP_KEY@smtp-relay.brevo.com:587'
+   MAIL_FROM='CodeDex <you@example.com>'
+   ```
 
-If a port is taken, change it in `.env`. All ports are only open to your own computer.
+5. Install [Caddy](https://caddyserver.com/docs/install) on the machine. This is all of its `/etc/caddy/Caddyfile`:
 
-| Address | What |
+   ```
+   codedex.duckdns.org {
+       reverse_proxy 127.0.0.1:8080
+   }
+   ```
+
+6. Run `docker compose up --build --detach`, make an account and give yourself the role `super-admin`.
+
+**Before others may use it:**
+
+- Behind Caddy, the gateway sees one address for all visitors, so its limits count them together. Tell Nginx to trust Caddy with [`set_real_ip_from` and `real_ip_header`](https://nginx.org/en/docs/http/ngx_http_realip_module.html).
+- Turn off the test payments: empty `PAYMENT_KEY` and `PAYMENT_WEBHOOK_SECRET`. Anyone could get premium for nothing. `setup.sh` fills them in again, so don't run it afterwards without looking.
+- Don't import the problems of LeetCode. Write your own.
+- The evaluator can control Docker, which is as good as root on its machine. Give it a machine of its own.
+- Make backups, and try to restore one.
+
+## When something goes wrong
+
+| What you see | What to do |
 |---|---|
-| http://localhost:8080 | The app, through the gateway |
-| http://localhost:8025 | Emails |
-| http://localhost:8026 | Test payments, where they can be refunded |
-| http://localhost:8080/admin | The admin panel, for those who may use it |
-| http://localhost:3000/health to 3005 | What each service depends on, and whether it works |
-
-### Working on a service
-
-1. Start everything, then stop the one you are working on, such as `docker compose stop problem`.
-2. You need Node.js 24. In its folder, run `npm install`, copy `.env.example` to `.env` and fill it in. `INTERNAL_API_KEY` and `AUTH_SECRET` are the ones in this folder's `.env`. From outside the containers, MongoDB is on port 27018 and Redis on 6380.
-3. Start it with `npm run dev` (problem service and frontend) or `npm start` (the others).
-
-Containers can't reach a service that runs outside of them, so to work on the problem service, run the submission service and the evaluator outside as well. For the socket service, run the submission service outside.
-
-## Tests
-
-- `./scripts/test.sh` tests the running system: the gateway, an account from the email to logging out, every role on every protected endpoint, 108 programs with known verdicts, Run, the reference solutions of all sample problems in every language, and a submission during which it kills the evaluator. With `AI_MOCK=true`, it also asks for AI feedback, talks to the interviewer, gets a draft and tests, checks that similar problems are found by their text, and stops the AI service to see that judging goes on.
-- `npm run test:e2e` in CodeDexFrontend uses the running system like a person: it signs up, gets a wrong answer, submits again and solves the problem. It also writes a problem, publishes it as an admin, solves it and looks for all of that in the audit log. It bookmarks, annotates and lists problems, writes posts and comments, and hides a reported one, too. It gets notifications live and by email. It plays a whole contest with a copied solution, from the draft to the ratings and a virtual contest. It does an SQL interview, buys premium with a test payment, and writes a solution with two users at once. With `AI_MOCK=true`, it asks for hints, an explanation and a review, talks to the interviewer, and turns a draft into a problem that is ready to publish. That turns on maintenance for a moment, so don't run it at the same time as `test.sh`.
-- Both of these create accounts, and only 20 an hour are allowed from one address. Together they need 16, so the second time within an hour can fail.
-- Every repository has a linter: `npm run lint`. All but the frontend also have unit tests: `npm test`.
+| `port is already allocated` | Change that port in `.env` |
+| A service is `unhealthy` | `docker compose logs SERVICE`, and open its `/health` |
+| `Run scripts/setup.sh first` | `.env` is missing or has no keys: run `./scripts/setup.sh` |
+| The first submission waits for minutes | Its compiler image is being built: `docker compose logs --follow evaluator` |
+| The app looks old after an update | `docker compose up --build --detach`, then reload the page |
+| No email arrives | They are at http://localhost:8025, unless `SMTP_URL` is set |
+| No admin panel | Turn on two-factor login, give yourself the role, log in again |
+| Atlas: `Could not connect to any servers` | Your address isn't allowed under **Network Access** |
+| Atlas: `bad auth` | Wrong password, or special characters that aren't URL-encoded |
+| Problems are missing after seeding | They went into another database: compare `--dry-run` with `PROBLEM_DB_URL` |
+| `Too many requests` when signing up | Only 20 accounts an hour from one address |
+| Not enough disk space | `docker image prune` removes old images without a name |
