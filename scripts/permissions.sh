@@ -28,7 +28,7 @@ check() {
     fi
 }
 
-problem=$(curl -s "$base/api/v1/problems/maximum-subarray" | sed 's/.*"_id":"\([0-9a-f]\{24\}\)","title".*/\1/')
+problem=$(curl -s "$base/api/v1/problems/maximum-subarray" | sed -E 's/.*"_id":"([0-9a-f]{24})",("number":[0-9]+,)?"title".*/\1/')
 list=$(curl -s "$base/api/v1/lists?kind=curated" | sed 's/.*"id":"\([0-9a-f]\{24\}\)".*/\1/')
 owner=$(token user owner)
 submission=$(curl -s -H "authorization: Bearer $owner" -H 'content-type: application/json' \

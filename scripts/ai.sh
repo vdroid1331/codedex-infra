@@ -35,7 +35,7 @@ wait_for() {
     done
 }
 
-problem=$(call problems/maximum-subarray | sed 's/.*"_id":"\([0-9a-f]\{24\}\)","title".*/\1/')
+problem=$(call problems/maximum-subarray | sed -E 's/.*"_id":"([0-9a-f]{24})",("number":[0-9]+,)?"title".*/\1/')
 submission=$(call submissions "{\"problemId\":\"$problem\",\"language\":\"PYTHON\",\"code\":\"class Solution:\\n    def maxSubArray(self, nums):\\n        return 0  # $now\"}" | field submissionId)
 wait_for "submissions/$submission" '"status":"WA"'
 
