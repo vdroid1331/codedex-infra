@@ -267,7 +267,7 @@ mongodump --uri "$ATLAS_DB_URL" --archive=backup.gz --gzip
 mongorestore --uri "$ATLAS_DB_URL" --archive=backup.gz --gzip --drop   # replaces what is there
 ```
 
-The [free cluster](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) has 0.5 GB. All 3,618 imported problems and the samples need about 155 MB of it. It is paused after 30 days without a connection.
+The [free cluster](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) has 0.5 GB. All 3,688 imported problems and the samples need about 155 MB of it. It is paused after 30 days without a connection.
 
 ## Commands
 
