@@ -47,7 +47,7 @@ Every change by an admin or setter is written to the audit log before it happens
 
 ## Practicing
 
-Accepted submissions make streaks and badges, and show how their time and memory compare with others. Everyone gets the same problem of the day. Problems can be bookmarked, annotated and collected in lists, which become study plans with sections. Below each problem are similar ones, and after solving it, those to try next. The AI service helps to find them by comparing the statements. Without it, they are those with the same tags.
+Accepted submissions make streaks and badges, visits, daily problems and contests give coins for the store, and submissions show how their time and memory compare with others. Everyone gets the same problem of the day. Problems can be bookmarked, annotated and collected in lists, which become study plans with sections. Once the problems of LeetCode are imported, there are its own plans, and those of NeetCode and Striver (TUF), too. Below each problem are similar ones, and after solving it, those to try next. The AI service helps to find them by comparing the statements. Without it, they are those with the same tags.
 
 ## Contests
 
@@ -87,6 +87,8 @@ A solution is a query for PostgreSQL or MySQL, or a function in Python that uses
 1. The auth service makes an order, and sends the user to the page of the payment provider.
 2. The provider tells the auth service with a signed webhook how the payment went. Only that counts, and not that the user came back.
 3. The next access token has the permission `premium:use`: for companies of problems, interviews of a company, and as many interviews as the user likes.
+
+Users can also swap coins for a month of premium, or for a day that is missing in their streak. Nobody can buy coins.
 
 `mock-payments` plays the part of the provider. **No money moves**: whoever opens a payment decides how it ends. It must never be used for a real site. A real provider needs one more implementation of `PaymentProvider` in the auth service.
 

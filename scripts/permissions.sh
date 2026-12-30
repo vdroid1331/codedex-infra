@@ -101,6 +101,10 @@ try PUT  "notifications/$nothing/read" ''                401 404 404 404 404 404
 try PUT  notifications/read ''                           401 404 404 404 404 404
 try GET  notifications/settings ''                       401 404 404 404 404 404
 try PUT  notifications/settings '{}'                     401 404 404 404 404 404
+try GET  coins ''                                        401 404 404 404 404 404
+try GET  coins/entries ''                                401 404 404 404 404 404
+try POST coins/visits ''                                 401 404 404 404 404 404
+try POST coins/purchases '{}'                            401 404 404 404 404 404
 try GET  billing/orders ''                               401 404 404 404 404 404
 try GET  "billing/orders/$nothing" ''                    401 404 404 404 404 404
 try POST billing/checkout '{}'                           401 404 404 404 404 404
