@@ -25,12 +25,12 @@ fail() {
     echo "FAIL $1"
     exit 1
 }
-# Asks again until the answer has this text
+# Asks again until the answer has this text, 60 times or as often as the third argument says
 wait_for() {
     tries=0
     until call "$1" | grep -q "$2"; do
         tries=$((tries + 1))
-        [ "$tries" -lt 60 ] || fail "$1 never had $2"
+        [ "$tries" -lt "${3:-60}" ] || fail "$1 never had $2"
         sleep 0.5
     done
 }
@@ -77,7 +77,8 @@ call ai/allowance | grep -q '"left":3' || fail "the feedback cost another reques
 echo "ok   an interviewer asked questions, and gave feedback at the end"
 
 # From the text: nothing has the same tag as this one
-wait_for problems/turn-a-linked-list-around/similar '"slug":"tree-floor-by-floor"'
+# Vectors come in batches of a few problems, every few seconds, and there are hundreds of problems
+wait_for problems/turn-a-linked-list-around/similar '"slug":"tree-floor-by-floor"' 600
 call problems/not-there/similar | grep -q '"success":false' || fail "something is similar to nothing"
 echo "ok   similar problems are found by their text"
 
