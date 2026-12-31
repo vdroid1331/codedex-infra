@@ -23,6 +23,7 @@ echo "Gateway"
 expect 200 /
 expect 200 /problems/maximum-subarray
 expect 200 /api/v1/problems/maximum-subarray
+expect 200 /api/v1/problems/the-average-of-the-bars
 expect 404 /api/v1/problems/no-such-problem
 expect 404 /internal/problems/1
 expect 404 /api/v1/nothing
