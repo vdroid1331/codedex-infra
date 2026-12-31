@@ -1,6 +1,6 @@
 # CodeDex
 
-An online judge like LeetCode: submit code in C, C++, Go, Java, Python, JavaScript, TypeScript, SQL (PostgreSQL and MySQL) or Pandas, watch it being judged live, and get a verdict. Around it are contests, study plans, practice interviews, discussions, coding together, AI feedback and an admin panel.
+An online judge like LeetCode: submit code in C, C++, Go, Java, Python, JavaScript, TypeScript, SQL (PostgreSQL and MySQL), Pandas or Bash, watch it being judged live, and get a verdict. Around it are contests, study plans, practice interviews, discussions, coding together, AI feedback and an admin panel.
 
 Each service has its own repository. This one explains how they fit together and how to run them.
 
@@ -19,7 +19,7 @@ docker compose up --build --detach
 
 Then open http://localhost:8080. `setup.sh` clones the other repositories next to this one and makes a `.env` with new keys. After an update, run it again: it adds what is new and changes nothing else.
 
-The first start adds 38 sample problems, 25 of them about databases, and two study plans. It downloads and builds the compiler images in the background: the first submission in each language waits for its image.
+The first start adds 39 sample problems, 25 of them about databases, and two study plans. It downloads and builds the compiler images in the background: the first submission in each language waits for its image.
 
 If a port is taken, change it in `.env`. All ports are only open to your own computer.
 
@@ -33,7 +33,7 @@ If a port is taken, change it in `.env`. All ports are only open to your own com
 
 ## What it can do
 
-- **Judge** code in ten languages, each submission in a container of its own, with the verdicts AC, WA, TLE, MLE, RE, CE and IE.
+- **Judge** code in eleven languages, each submission in a container of its own, with the verdicts AC, WA, TLE, MLE, RE, CE and IE.
 - **Live progress** over WebSockets, and **Run** with the sample tests or your own input.
 - **Accounts** with email, Google or GitHub, two-factor login, sessions that can be ended, roles and permissions.
 - **Practice**: search and filters, problem of the day, streaks, badges, coins, bookmarks, notes, lists and study plans, as cards with covers. With the imported problems, there are 55: two of our own, 23 known ones, such as those of LeetCode, NeetCode and Striver, and one for each of 30 companies.
@@ -51,7 +51,7 @@ If a port is taken, change it in `.env`. All ports are only open to your own com
 | Services | Node.js 24. Express for problems, the evaluator and sockets, Fastify for accounts, submissions and AI. TypeScript or JavaScript |
 | Data | MongoDB 8 with Mongoose, one database per service. Redis 8 for queues, pub/sub, caches, limits and standings |
 | Messages | BullMQ queues, Redis pub/sub, Socket.io, REST between services |
-| Judge | Docker containers through dockerode. GCC 14, Java 21, Python 3.12, Node.js 24, Go, PostgreSQL 18, MySQL 9, Pandas |
+| Judge | Docker containers through dockerode. GCC 14, Java 21, Python 3.12, Node.js 24, Go, PostgreSQL 18, MySQL 9, Pandas, Bash 5 |
 | Security | Ed25519 access tokens (jose), Argon2id passwords, TOTP, checks of all input with Zod, clean HTML with sanitize-html |
 | AI | Gemini, OpenAI as an option, behind one interface |
 | Operation | Docker Compose, Nginx gateway, pino logs, Mailpit, GitHub Actions |
@@ -224,7 +224,7 @@ npm run seed:leetcode -- --difficulty easy --limit 50
 npm run images:leetcode                          # downloads the images of the statements
 ```
 
-`seed:leetcode` reads `data/leetcode.json`, which has 4,152 problems with their numbers on LeetCode. It isn't in the repository, because the statements belong to LeetCode: use them only on your own computer. [How to make the file](https://github.com/vdroid1331/code-dex-problem-service/blob/main/scripts/leetcode/README.md).
+`seed:leetcode` reads `data/leetcode.json`, which has 4,156 problems with their numbers on LeetCode. It isn't in the repository, because the statements belong to LeetCode: use them only on your own computer. [How to make the file](https://github.com/vdroid1331/code-dex-problem-service/blob/main/scripts/leetcode/README.md).
 
 Problems keep their ids in an update, so submissions, lists and comments stay. Problems that were changed in the admin panel are left alone.
 
@@ -267,7 +267,7 @@ mongodump --uri "$ATLAS_DB_URL" --archive=backup.gz --gzip
 mongorestore --uri "$ATLAS_DB_URL" --archive=backup.gz --gzip --drop   # replaces what is there
 ```
 
-The [free cluster](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) has 0.5 GB. All 4,152 imported problems and the samples need about 215 MB of it. It is paused after 30 days without a connection.
+The [free cluster](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) has 0.5 GB. All 4,156 imported problems and the samples need about 215 MB of it. It is paused after 30 days without a connection.
 
 ## Commands
 
@@ -397,6 +397,10 @@ It is off until `.env` has a `GEMINI_API_KEY`, which is free. The [README of the
 ### SQL problems
 
 A solution is a query for PostgreSQL or MySQL, or a function in Python that uses Pandas. The evaluator starts a database in the sandbox of each submission, or reads the tables into DataFrames, and compares what the solution finds with the expected rows.
+
+### Problems about files
+
+A solution is a script in Bash. The evaluator saves the input of a test as a file, such as `words.txt`, and compares what the script prints.
 
 ### Premium
 
