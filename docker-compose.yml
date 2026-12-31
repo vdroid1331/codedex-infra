@@ -6,6 +6,9 @@ name: codedex
 x-service: &service
   restart: unless-stopped
   init: true # stops Node.js right away on "docker compose stop"
+  logging: # or the logs would grow forever
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
 
 x-healthcheck: &healthcheck
   interval: 5s
@@ -65,12 +68,12 @@ services:
     image: codedex-auth
     environment:
       PORT: 3004
-      ATLAS_DB_URL: mongodb://mongo:27017/codedex_auth
+      ATLAS_DB_URL: ${AUTH_DB_URL:-mongodb://mongo:27017/codedex_auth}
       REDIS_HOST: redis
       INTERNAL_API_KEY: ${INTERNAL_API_KEY:?Run scripts/setup.sh first}
       AUTH_SECRET: ${AUTH_SECRET:?Run scripts/setup.sh first}
-      APP_URL: http://localhost:${GATEWAY_PORT:-8080}
-      AUTH_URL: http://localhost:${GATEWAY_PORT:-8080}
+      APP_URL: ${PUBLIC_URL:-http://localhost:${GATEWAY_PORT:-8080}}
+      AUTH_URL: ${PUBLIC_URL:-http://localhost:${GATEWAY_PORT:-8080}}
       TRUST_PROXY: "true" # the gateway
       SMTP_URL: ${SMTP_URL:-smtp://mail:1025}
       MAIL_FROM: ${MAIL_FROM:-CodeDex <no-reply@codedex.localhost>}
@@ -98,7 +101,7 @@ services:
     environment: &problem-environment
       <<: *auth
       PORT: 3000
-      ATLAS_DB_URL: mongodb://mongo:27017/codedex_problems
+      ATLAS_DB_URL: ${PROBLEM_DB_URL:-mongodb://mongo:27017/codedex_problems}
       REDIS_HOST: redis
       SUBMISSION_SERVICE_URL: http://submission:3001
       TRUST_PROXY: "true"
@@ -127,7 +130,7 @@ services:
     environment:
       <<: *auth
       PORT: 3001
-      ATLAS_DB_URL: mongodb://mongo:27017/codedex_submissions
+      ATLAS_DB_URL: ${SUBMISSION_DB_URL:-mongodb://mongo:27017/codedex_submissions}
       REDIS_HOST: redis
       PROBLEM_ADMIN_SERVICE_URL: http://problem:3000
       SOCKET_SERVICE_URL: http://socket:3003
@@ -170,7 +173,7 @@ services:
       <<: *auth
       PORT: 3003
       REDIS_HOST: redis
-      CLIENT_ORIGIN: http://localhost:${GATEWAY_PORT:-8080}
+      CLIENT_ORIGIN: ${PUBLIC_URL:-http://localhost:${GATEWAY_PORT:-8080}}
     ports: ["127.0.0.1:${SOCKET_PORT:-3003}:3003"]
     depends_on:
       redis: { condition: service_healthy }
@@ -186,7 +189,7 @@ services:
     environment:
       <<: *auth
       PORT: 3005
-      ATLAS_DB_URL: mongodb://mongo:27017/codedex_ai
+      ATLAS_DB_URL: ${AI_DB_URL:-mongodb://mongo:27017/codedex_ai}
       REDIS_HOST: redis
       PROBLEM_SERVICE_URL: http://problem:3000
       SUBMISSION_SERVICE_URL: http://submission:3001
