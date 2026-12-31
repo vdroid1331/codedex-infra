@@ -12,7 +12,7 @@ need = @[ -n "$($(1))" ] || { echo "Usage: make $@ $(1)=$(2)"; exit 1; }
 
 .DEFAULT_GOAL := help
 .PHONY: help setup up down stop restart logs errors status update admin mongo redis \
-	seed seed-again seed-leetcode seed-ml images backup lint test test-all test-e2e
+	seed seed-again seed-leetcode seed-ml company-plans images backup lint test test-all test-e2e
 
 help: ## Lists the commands
 	@awk -F ':.*## ' '/^#@/ { printf "\n%s\n", substr($$0, 4) } /^[a-z0-9-]+:.*## / { printf "  make %-15s %s\n", $$1, $$2 }' "$(INFRA)/Makefile"
@@ -70,6 +70,11 @@ seed-ml: ## Imports the problems of Deep-ML. Asks first
 	@cd "$(PROBLEM)" && npm run --silent seed:ml -- --dry-run
 	$(call sure,This writes to that database.)
 	cd "$(PROBLEM)" && npm run seed:ml
+
+company-plans: ## Downloads what companies asked lately, and updates those plans in the app
+	cd "$(PROBLEM)" && npm run --silent plans:recent
+	$(COMPOSE) build problem
+	$(COMPOSE) run --rm seed
 
 images: ## Downloads the pictures of the statements
 	cd "$(PROBLEM)" && npm run images:leetcode

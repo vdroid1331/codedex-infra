@@ -36,7 +36,7 @@ If a port is taken, change it in `.env`. All ports are only open to your own com
 - **Judge** code in twelve languages, each submission in a container of its own, with the verdicts AC, WA, TLE, MLE, RE, CE and IE.
 - **Live progress** over WebSockets, and **Run** with the sample tests or your own input.
 - **Accounts** with email, Google or GitHub, two-factor login, sessions that can be ended, roles and permissions.
-- **Practice**: search and filters, problem of the day, streaks, badges, coins, bookmarks, notes, lists and study plans, as cards with covers. With the imported problems, there are 91: two to start with, 18 for techniques such as sliding windows, backtracking and union find, 17 about data science, machine learning and its maths, 24 known ones, such as those of LeetCode, NeetCode and Striver, and one for each of 30 companies.
+- **Practice**: search and filters, problem of the day, streaks, badges, coins, bookmarks, notes, lists and study plans, as cards with covers. With the imported problems, there are 91: two to start with, 18 for techniques such as sliding windows, backtracking and union find, 17 about data science, machine learning and its maths, 24 known ones, such as those of LeetCode, NeetCode and Striver, and one for each of 30 companies. Another tab has 33 plans of what companies asked in the last six months, with the topics that was about.
 - **Machine learning**: 463 problems from linear algebra, A/B tests and regression to language and diffusion models, with formulas, for NumPy and PyTorch. 219 of them are the central idea of a research paper, and 45 are the open course "Build an LLM from Scratch" by TensorTonic.
 - **Contests** with frozen standings, ratings, virtual contests and a check for copied code. **Practice interviews** with a score.
 - **Discussions**, votes, reports and moderation. **Notifications** live and by email.
@@ -220,6 +220,7 @@ npm run seed                                     # samples and study plans, also
 npm run seed -- --only-new                       # only what isn't there yet
 npm run seed:leetcode -- --dry-run               # which database, and how many problems
 npm run seed:leetcode                            # adds the imported problems and study plans
+npm run plans:recent                             # downloads what companies asked lately. Seed afterwards
 npm run seed:leetcode -- --update                # also gives older imports new tests and languages
 npm run seed:leetcode -- --difficulty easy --limit 50
 npm run seed:ml                                  # problems of Deep-ML, if you converted them
@@ -287,6 +288,7 @@ The [free cluster](https://www.mongodb.com/docs/atlas/reference/free-shared-limi
 | `make update` | Pulls every repository and starts the new versions |
 | `make admin email=you@example.com` | Makes a user a super admin |
 | `make seed` | Adds missing samples and study plans |
+| `make company-plans` | Downloads the newest lists of what companies asked, and updates those plans in the app. The new `recent.json` is worth a commit |
 | `make seed-leetcode`, `make seed-ml`, `make seed-again` | Say which database they would change, and ask before they write |
 | `make images` | Downloads the pictures of the statements |
 | `make mongo db=codedex_auth`, `make redis` | Opens a database |
