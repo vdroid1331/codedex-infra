@@ -25,3 +25,6 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 *.sw?
+
+# Of the databases: make backup
+backups/

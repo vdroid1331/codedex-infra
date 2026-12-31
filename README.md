@@ -13,11 +13,11 @@ You need Docker, Git and OpenSSL, about 16 GB of disk space, and 6 GB of memory 
 ```bash
 git clone https://github.com/vdroid1331/codedex-infra.git
 cd codedex-infra
-./scripts/setup.sh
-docker compose up --build --detach
+make setup
+make up
 ```
 
-Then open http://localhost:8080. `setup.sh` clones the other repositories next to this one and makes a `.env` with new keys. After an update, run it again: it adds what is new and changes nothing else.
+Then open http://localhost:8080. `make setup` clones the other repositories next to this one and makes a `.env` with new keys. It is safe to run again: it adds what is new and changes nothing else. `make` alone lists all commands. Without `make`, use `./scripts/setup.sh` and `docker compose up --build --detach`.
 
 The first start adds 502 problems: 39 samples, 25 of them about databases, and 463 about machine learning, its maths and data science. It also adds 19 study plans. It downloads and builds the compiler images in the background: the first submission in each language waits for its image.
 
@@ -276,7 +276,25 @@ The [free cluster](https://www.mongodb.com/docs/atlas/reference/free-shared-limi
 
 ## Commands
 
-In `codedex-infra`:
+`make` lists them. They work in `codedex-infra`, and in the folder above once `make setup` has run. `make` is already on macOS and on nearly every Linux. On Windows, use WSL.
+
+| Command | What it does |
+|---|---|
+| `make up`, `make up s=problem` | Builds and starts everything, or one service |
+| `make status`, `make errors` | What runs, and what went wrong |
+| `make logs s="submission evaluator"` | Follows the logs of some services |
+| `make restart s=auth`, `make stop`, `make down` | The data always stays |
+| `make update` | Pulls every repository and starts the new versions |
+| `make admin email=you@example.com` | Makes a user a super admin |
+| `make seed` | Adds missing samples and study plans |
+| `make seed-leetcode`, `make seed-ml`, `make seed-again` | Say which database they would change, and ask before they write |
+| `make images` | Downloads the pictures of the statements |
+| `make mongo db=codedex_auth`, `make redis` | Opens a database |
+| `make backup` | Saves the databases in Docker to `backups/`, which Git ignores. It holds accounts, so keep it to yourself |
+| `make lint`, `make test`, `make test s=codedex-auth-service` | All repositories, or one. The tests get their own empty databases |
+| `make test-all`, `make test-e2e` | Tests the running system. Not both at the same time |
+
+What they stand for, and what is rare or deletes something:
 
 | Command | What it does |
 |---|---|
@@ -293,14 +311,6 @@ In `codedex-infra`:
 | `docker compose exec redis redis-cli` | Opens Redis |
 | `docker compose run --rm seed` | Adds missing sample problems |
 | `./scripts/test.sh` | Tests the running system |
-
-To update, pull every repository and start again:
-
-```bash
-for folder in ../*/; do [ -d "$folder/.git" ] && git -C "$folder" pull --ff-only; done
-./scripts/setup.sh
-docker compose up --build --detach
-```
 
 ## Logs
 
@@ -323,9 +333,9 @@ Passwords, tokens, code and the query of an address are not logged. Docker keeps
 ## Tests
 
 - `./scripts/test.sh` tests the running system: the gateway, an account from the email to logging out, every role on every protected endpoint, 127 programs with known verdicts, Run, the reference solutions of all sample problems in every language, and a submission during which it kills the evaluator. With `AI_MOCK=true`, it also asks for AI feedback, talks to the interviewer, gets a draft and tests, checks that similar problems are found by their text, and stops the AI service to see that judging goes on.
-- `npm run test:e2e` in CodeDexFrontend uses the running system like a person: it signs up, gets a wrong answer, submits again and solves the problem. It also writes a problem, publishes it as an admin, solves it and looks for all of that in the audit log. It bookmarks, annotates and lists problems, writes posts and comments, and hides a reported one, too. It gets notifications live and by email. It plays a whole contest with a copied solution, from the draft to the ratings and a virtual contest. It solves a problem about machine learning in PyTorch. It does an SQL interview, buys premium with a test payment, and writes a solution with two users at once. With `AI_MOCK=true`, it asks for hints, an explanation and a review, talks to the interviewer, and turns a draft into a problem that is ready to publish. That turns on maintenance for a moment, so don't run it at the same time as `test.sh`.
+- `npm run test:e2e` in CodeDexFrontend uses the running system like a person: it signs up, gets a wrong answer, submits again and solves the problem. It also writes a problem, publishes it as an admin, solves it and looks for all of that in the audit log. It bookmarks, annotates and lists problems, writes posts and comments, and hides a reported one, too. It gets notifications live and by email. It plays a whole contest with a copied solution, from the draft to the ratings and a virtual contest. It solves a problem about machine learning in PyTorch. It does an SQL interview, buys premium with a test payment, and writes a solution with two users at once. With `AI_MOCK=true`, it asks for hints, an explanation and a review, talks to the interviewer, and turns a draft into a problem that is ready to publish. That turns on maintenance for a moment, so don't run it at the same time as `test.sh`, or right before it.
 - Both of these create accounts, and only 20 an hour are allowed from one address. Together they need 16, so the second time within an hour can fail.
-- Every repository has a linter: `npm run lint`. All but the frontend also have unit tests: `npm test`.
+- Every service has a linter and unit tests: `make lint` and `make test` run them all. The frontend has only the linter and the browser tests.
 
 ## Working on a service
 
@@ -368,7 +378,7 @@ Every change by an admin or setter is written to the audit log before it happens
 
 ### Practicing
 
-Accepted submissions make streaks and badges, visits, daily problems and contests give coins for the store, and submissions show how their time and memory compare with others. Everyone gets the same problem of the day. Problems can be bookmarked, annotated and collected in lists, which become study plans with sections. Once the problems of LeetCode are imported, there are its own plans, and those of NeetCode and Striver (TUF), too. Below each problem are similar ones, and after solving it, those to try next. The AI service helps to find them by comparing the statements. Without it, they are those with the same tags.
+Accepted submissions make streaks and badges, visits, daily problems and contests give coins for the store, and submissions show how their time and memory compare with others. Everyone gets the same problem of the day. Days begin at midnight in India (IST) for everyone: for this problem, visits, coins, streaks and the number of AI requests. Problems can be bookmarked, annotated and collected in lists, which become study plans with sections. Once the problems of LeetCode are imported, there are its own plans, and those of NeetCode and Striver (TUF), too. Below each problem are similar ones, and after solving it, those to try next. The AI service helps to find them by comparing the statements. Without it, they are those with the same tags.
 
 ### Contests
 

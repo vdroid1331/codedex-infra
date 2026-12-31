@@ -70,11 +70,11 @@ export function createMockPayments({ key, webhookSecret, webhookUrl, publicUrl, 
     function listPage(number) {
         const all = [...payments.values()].reverse();
         const pages = Math.max(Math.ceil(all.length / PAGE), 1);
-        const rows = all.slice((number - 1) * PAGE, number * PAGE).map(payment => `<tr><td>${payment.createdAt.toISOString().slice(0, 16).replace('T', ' ')}</td>
+        const rows = all.slice((number - 1) * PAGE, number * PAGE).map(payment => `<tr><td>${payment.createdAt.toLocaleString('sv', { timeZone: 'Asia/Kolkata' }).slice(0, 16)}</td>
 <td>${escape(payment.email)}</td><td>${escape(price(payment))}</td><td>${payment.status}</td><td>${payment.status === 'paid'
     ? `<form method="post" action="/payments/${payment.id}/refund"><button aria-label="Refund ${escape(payment.email)}">Refund</button></form>` : ''}</td></tr>`);
         const links = Array.from({ length: pages }, (_, i) => i + 1 === number ? `<b>${i + 1}</b>` : `<a href="/?page=${i + 1}">${i + 1}</a>`);
-        return page('Test payments', `<h1>Test payments</h1>${rows.length ? `<table><tr><th>Time (UTC)</th><th>Who</th><th>Amount</th><th>Status</th><th></th></tr>${rows.join('')}</table>
+        return page('Test payments', `<h1>Test payments</h1>${rows.length ? `<table><tr><th>Time (IST)</th><th>Who</th><th>Amount</th><th>Status</th><th></th></tr>${rows.join('')}</table>
 <p>${pages > 1 ? links.join(' ') : ''}</p>` : '<p>Nobody has bought anything yet.</p>'}`);
     }
 
