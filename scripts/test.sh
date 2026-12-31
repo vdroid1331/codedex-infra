@@ -58,26 +58,37 @@ sh scripts/account.sh "$base"
 echo
 sh scripts/permissions.sh "$base"
 
-CHECK_TOKEN=$(token user)
-export CHECK_TOKEN
+# An access token is only valid for 15 minutes, so each longer part gets its own
+new_token() {
+    CHECK_TOKEN=$(token user)
+    export CHECK_TOKEN
+}
 
 echo
 sh scripts/ai.sh "$base"
 
 echo
 echo "Programs with known verdicts"
+new_token
 docker compose exec -T -e CHECK_TOKEN submission node scripts/verdicts.js
 
 echo
 echo "Run"
+new_token
 docker compose exec -T -e CHECK_TOKEN submission node scripts/runs.js
 
 echo
 echo "Reference solutions of the seeded problems"
-docker compose exec -T -e CHECK_TOKEN problem node scripts/checkSeed.js
+wrong=
+for part in 1 2 3 4 5; do
+    new_token
+    docker compose exec -T -e CHECK_TOKEN problem node scripts/checkSeed.js $part/5 || wrong="$wrong $part/5"
+done
+if [ "$wrong" ]; then echo "FAIL Reference solutions, in part$wrong"; exit 1; fi
 
 echo
 echo "Killing the evaluator while it judges"
+new_token
 id=$(docker compose exec -T -e CHECK_TOKEN submission node scripts/recovery.js start)
 docker compose kill evaluator
 docker compose start evaluator
