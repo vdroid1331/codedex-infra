@@ -10,9 +10,10 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     env:
       AI_MOCK: "true" # no key, and no real model
+      WORKER_CONCURRENCY: 3 # of the 4 processors there
     steps:
       - uses: actions/checkout@v7
         with:

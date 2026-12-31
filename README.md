@@ -19,7 +19,7 @@ docker compose up --build --detach
 
 Then open http://localhost:8080. `setup.sh` clones the other repositories next to this one and makes a `.env` with new keys. After an update, run it again: it adds what is new and changes nothing else.
 
-The first start adds 231 problems: 39 samples, 25 of them about databases, and 192 about machine learning. It also adds nine study plans. It downloads and builds the compiler images in the background: the first submission in each language waits for its image.
+The first start adds 412 problems: 39 samples, 25 of them about databases, and 373 about machine learning and data science. It also adds 14 study plans. It downloads and builds the compiler images in the background: the first submission in each language waits for its image.
 
 If a port is taken, change it in `.env`. All ports are only open to your own computer.
 
@@ -36,8 +36,8 @@ If a port is taken, change it in `.env`. All ports are only open to your own com
 - **Judge** code in twelve languages, each submission in a container of its own, with the verdicts AC, WA, TLE, MLE, RE, CE and IE.
 - **Live progress** over WebSockets, and **Run** with the sample tests or your own input.
 - **Accounts** with email, Google or GitHub, two-factor login, sessions that can be ended, roles and permissions.
-- **Practice**: search and filters, problem of the day, streaks, badges, coins, bookmarks, notes, lists and study plans, as cards with covers. With the imported problems, there are 63: two of our own to start with, seven about machine learning, 24 known ones, such as those of LeetCode, NeetCode and Striver, and one for each of 30 companies.
-- **Machine learning**: 192 problems from linear regression to diffusion models, most of them the idea of a research paper, with formulas, for NumPy and PyTorch.
+- **Practice**: search and filters, problem of the day, streaks, badges, coins, bookmarks, notes, lists and study plans, as cards with covers. With the imported problems, there are 86: two to start with, 18 for techniques such as sliding windows, backtracking and union find, 12 about data science and machine learning, 24 known ones, such as those of LeetCode, NeetCode and Striver, and one for each of 30 companies.
+- **Machine learning**: 373 problems from A/B tests and linear regression to language and diffusion models, with formulas, for NumPy and PyTorch. 169 of them are the central idea of a research paper, and 45 are the open course "Build an LLM from Scratch" by TensorTonic.
 - **Contests** with frozen standings, ratings, virtual contests and a check for copied code. **Practice interviews** with a score.
 - **Discussions**, votes, reports and moderation. **Notifications** live and by email.
 - **Coding together** in one editor.
