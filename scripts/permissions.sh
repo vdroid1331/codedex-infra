@@ -123,6 +123,15 @@ try GET  interviews/allowance ''                         401 200 200 200 200 200
 try POST interviews '{}'                                 401 400 400 400 400 400
 try GET  "interviews/$nothing" ''                        401 404 404 404 404 404
 try POST "interviews/$nothing/end" ''                    401 404 404 404 404 404
+try GET  attempts ''                                     401 200 200 200 200 200
+try POST attempts '{}'                                   401 400 400 400 400 400
+try GET  "attempts/$nothing" ''                          401 404 404 404 404 404
+try POST "attempts/$nothing/reveal" ''                   401 404 404 404 404 404
+try PUT  "attempts/$nothing/checklist" '{"ticked":[]}'   401 404 404 404 404 404
+try GET  assessments ''                                  401 200 200 200 200 200
+try POST assessments '{}'                                401 400 400 400 400 400
+try GET  "assessments/$nothing" ''                       401 404 404 404 404 404
+try POST "assessments/$nothing/end" ''                   401 404 404 404 404 404
 
 try GET  ai/allowance ''                                 401 200 200 200 200 200
 try POST ai/feedback '{}'                                401 400 400 400 400 400
@@ -152,6 +161,7 @@ try POST "admin/contests/$nothing/ratings" ''            401 403 403 403 404 404
 try GET  admin/problems ''                               401 403 200 403 200 200
 try POST admin/problems '{}'                             401 403 400 403 400 400
 try POST admin/problems/driver-code '{}'               401 403 400 403 400 400
+try POST admin/problems/import-questions '{}'            401 403 400 403 400 400
 try POST "admin/problems/$problem/tests/generate" '{}'  401 403 400 403 400 400
 try GET  "admin/problems/$problem" ''                    401 403 403 403 200 200
 try GET  "admin/problems/$problem/tests/0" ''            401 403 403 403 200 200
@@ -193,6 +203,9 @@ direct problem 3000 POST /internal/problems/publish-reserved
 direct problem 3000 GET '/internal/embeddings/missing?model=x'
 direct problem 3000 POST /internal/embeddings
 direct problem 3000 POST /internal/problems/pick
+direct problem 3000 POST /internal/questions/show
+direct problem 3000 POST /internal/questions/check
+direct problem 3000 POST /internal/questions/pick
 direct auth 3004 POST /internal/audit-logs
 direct submission 3001 GET "/internal/users/$nothing/progress"
 direct submission 3001 GET "/internal/contests/$nothing/matches/$nothing"

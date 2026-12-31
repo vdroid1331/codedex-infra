@@ -19,7 +19,7 @@ make up
 
 Then open http://localhost:8080. `make setup` clones the other repositories next to this one and makes a `.env` with new keys. It is safe to run again: it adds what is new and changes nothing else. `make` alone lists all commands. Without `make`, use `./scripts/setup.sh` and `docker compose up --build --detach`.
 
-The first start adds 585 problems: 39 samples, 25 of them about databases, and 546 about machine learning, language processing, maths and data science. It also adds 22 study plans. It downloads and builds the compiler images in the background: the first submission in each language waits for its image.
+The first start adds 611 problems: 39 samples, 25 of them about databases, 546 about machine learning, language processing, maths and data science, and 26 questions. It also adds 22 study plans. It downloads and builds the compiler images in the background: the first submission in each language waits for its image.
 
 If a port is taken, change it in `.env`. All ports are only open to your own computer.
 
@@ -38,6 +38,7 @@ If a port is taken, change it in `.env`. All ports are only open to your own com
 - **Accounts** with email, Google or GitHub, two-factor login, sessions that can be ended, roles and permissions.
 - **Practice**: search and filters, problem of the day, streaks, badges, coins, bookmarks, notes, lists and study plans, as cards with covers. With the imported problems, there are 94: two to start with, 18 for techniques such as sliding windows, backtracking and union find, 20 about data science, machine learning, language processing and maths, 24 known ones, such as those of LeetCode, NeetCode and Striver, and one for each of 30 companies. Another tab has 33 plans of what companies asked in the last six months, with the topics that was about.
 - **Machine learning**: 546 problems from linear algebra, A/B tests and regression to language and diffusion models, with formulas, for NumPy and PyTorch. 266 of them are the central idea of a research paper, and 45 are the open course "Build an LLM from Scratch" by TensorTonic.
+- **Questions** with options, a number or a written answer, about CS basics, aptitude, system design and behavior. **Timed tests** with marks and a review.
 - **Contests** with frozen standings, ratings, virtual contests and a check for copied code. **Practice interviews** with a score.
 - **Discussions**, votes, reports and moderation. **Notifications** live and by email.
 - **Coding together** in one editor.
@@ -392,6 +393,15 @@ Accepted submissions make streaks and badges, visits, daily problems and contest
 ### Practice interviews
 
 A user chooses a time and how many problems, and gets random ones they haven't solved, without hints or editorials. After the end, a score says how it went. The submission service has the clock, and the problem service chooses the problems.
+
+### Questions and timed tests
+
+1. Not every problem is code. A question has options, a number or a written answer, and otherwise all that problems have: lists, notes, comments, search and versions.
+2. The browser gets the options in an order of its own for each user, and never what is right. The submission service takes the answer, and asks the problem service whether it is right.
+3. A right answer shows the explanation. After a wrong one, the user can try again or have the right one shown. Then a right answer counts from the next day on.
+4. For a written answer, the user sees a model answer and ticks what theirs had. It counts as done, not as solved, because nobody checked it. No answer brings coins.
+
+A timed test has up to 50 questions of a topic, or those of a list, one clock, and marks that can be negative. The answers are saved while it runs. What was right, and why, is only shown at the end.
 
 ### AI feedback
 
