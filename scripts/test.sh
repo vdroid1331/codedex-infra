@@ -46,6 +46,9 @@ expect 200 /api/v1/problems/companies
 expect 200 /api/v1/billing
 expect 401 /api/v1/billing/orders
 expect 401 /api/v1/interviews
+expect 401 /api/v1/attempts
+expect 401 /api/v1/assessments
+expect 200 '/api/v1/problems/tags/counts?kind=choice'
 expect 404 /api/v1/ratings/000000000000000000000000
 expect 404 /api/v1/lists/000000000000000000000000
 expect 404 /api/v1/users/by-name/no-such-user
