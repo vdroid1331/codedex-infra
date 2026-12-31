@@ -26,6 +26,12 @@ clone CodeDexFrontend
 # Mounted by docker-compose.yml. If it were missing, Docker would make it, owned by root on Linux.
 mkdir -p "$parent/code-dex-problem-service/data"
 
+# So that "make" also works in the folder above
+if [ ! -e "$parent/Makefile" ]; then
+    echo "include $(basename "$here")/Makefile" > "$parent/Makefile"
+    echo "Made ../Makefile: run make to see all commands"
+fi
+
 if [ -f "$here/.env" ]; then
     echo ".env is already there"
 else
@@ -50,4 +56,4 @@ add_key PAYMENT_KEY "$(openssl rand -hex 24)"
 add_key PAYMENT_WEBHOOK_SECRET "$(openssl rand -hex 24)"
 
 echo
-echo "Ready. Start CodeDex with: docker compose up --build"
+echo "Ready. Start CodeDex with: make up"
