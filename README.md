@@ -167,7 +167,7 @@ stateDiagram-v2
 ## Using it
 
 1. **Make an account** at http://localhost:8080/register. Open the email at http://localhost:8025 and click its link.
-2. **Solve a problem**: choose one, write code, press **Run** to try the samples and **Submit** to be judged. The result appears live. Every submission has a page, from which its code can go back into the editor.
+2. **Solve a problem**: choose one, write code, press **Run** to try the samples and **Submit** to be judged. The result appears live. Every submission has a page, from which its code can go back into the editor. **Problem list** next to the logo opens all problems beside the current one, and the arrows lead to the previous and the next.
 3. **Become an admin**: turn on two-factor login in the settings with an authenticator app, then run
 
    ```bash
