@@ -1,6 +1,6 @@
 # CodeDex
 
-An online judge like LeetCode: submit code in C, C++, Go, Java, Python, JavaScript, TypeScript, SQL (PostgreSQL and MySQL), Pandas or Bash, watch it being judged live, and get a verdict. Around it are contests, study plans, practice interviews, discussions, coding together, AI feedback and an admin panel.
+An online judge like LeetCode: submit code in C, C++, Go, Java, Python, JavaScript, TypeScript, SQL (PostgreSQL and MySQL), Pandas, PyTorch or Bash, watch it being judged live, and get a verdict. Around it are contests, study plans, practice interviews, discussions, coding together, AI feedback and an admin panel.
 
 Each service has its own repository. This one explains how they fit together and how to run them.
 
@@ -8,7 +8,7 @@ Each service has its own repository. This one explains how they fit together and
 
 ## Quick start
 
-You need Docker, Git and OpenSSL, about 15 GB of disk space, and 6 GB of memory for Docker.
+You need Docker, Git and OpenSSL, about 16 GB of disk space, and 6 GB of memory for Docker.
 
 ```bash
 git clone https://github.com/vdroid1331/codedex-infra.git
@@ -19,7 +19,7 @@ docker compose up --build --detach
 
 Then open http://localhost:8080. `setup.sh` clones the other repositories next to this one and makes a `.env` with new keys. After an update, run it again: it adds what is new and changes nothing else.
 
-The first start adds 39 sample problems, 25 of them about databases, and two study plans. It downloads and builds the compiler images in the background: the first submission in each language waits for its image.
+The first start adds 231 problems: 39 samples, 25 of them about databases, and 192 about machine learning. It also adds nine study plans. It downloads and builds the compiler images in the background: the first submission in each language waits for its image.
 
 If a port is taken, change it in `.env`. All ports are only open to your own computer.
 
@@ -33,10 +33,11 @@ If a port is taken, change it in `.env`. All ports are only open to your own com
 
 ## What it can do
 
-- **Judge** code in eleven languages, each submission in a container of its own, with the verdicts AC, WA, TLE, MLE, RE, CE and IE.
+- **Judge** code in twelve languages, each submission in a container of its own, with the verdicts AC, WA, TLE, MLE, RE, CE and IE.
 - **Live progress** over WebSockets, and **Run** with the sample tests or your own input.
 - **Accounts** with email, Google or GitHub, two-factor login, sessions that can be ended, roles and permissions.
-- **Practice**: search and filters, problem of the day, streaks, badges, coins, bookmarks, notes, lists and study plans, as cards with covers. With the imported problems, there are 55: two of our own, 23 known ones, such as those of LeetCode, NeetCode and Striver, and one for each of 30 companies.
+- **Practice**: search and filters, problem of the day, streaks, badges, coins, bookmarks, notes, lists and study plans, as cards with covers. With the imported problems, there are 63: two of our own to start with, seven about machine learning, 24 known ones, such as those of LeetCode, NeetCode and Striver, and one for each of 30 companies.
+- **Machine learning**: 192 problems from linear regression to diffusion models, most of them the idea of a research paper, with formulas, for NumPy and PyTorch.
 - **Contests** with frozen standings, ratings, virtual contests and a check for copied code. **Practice interviews** with a score.
 - **Discussions**, votes, reports and moderation. **Notifications** live and by email.
 - **Coding together** in one editor.
@@ -51,7 +52,7 @@ If a port is taken, change it in `.env`. All ports are only open to your own com
 | Services | Node.js 24. Express for problems, the evaluator and sockets, Fastify for accounts, submissions and AI. TypeScript or JavaScript |
 | Data | MongoDB 8 with Mongoose, one database per service. Redis 8 for queues, pub/sub, caches, limits and standings |
 | Messages | BullMQ queues, Redis pub/sub, Socket.io, REST between services |
-| Judge | Docker containers through dockerode. GCC 14, Java 21, Python 3.12, Node.js 24, Go, PostgreSQL 18, MySQL 9, Pandas, Bash 5 |
+| Judge | Docker containers through dockerode. GCC 14, Java 21, Python 3.12, Node.js 24, Go, PostgreSQL 18, MySQL 9, Pandas, PyTorch 2, Bash 5 |
 | Security | Ed25519 access tokens (jose), Argon2id passwords, TOTP, checks of all input with Zod, clean HTML with sanitize-html |
 | AI | Gemini, OpenAI as an option, behind one interface |
 | Operation | Docker Compose, Nginx gateway, pino logs, Mailpit, GitHub Actions |
@@ -221,10 +222,13 @@ npm run seed:leetcode -- --dry-run               # which database, and how many 
 npm run seed:leetcode                            # adds the imported problems and study plans
 npm run seed:leetcode -- --update                # also gives older imports new tests and languages
 npm run seed:leetcode -- --difficulty easy --limit 50
+npm run seed:ml                                  # problems of Deep-ML, if you converted them
 npm run images:leetcode                          # downloads the images of the statements
 ```
 
 `seed:leetcode` reads `data/leetcode.json`, which has 4,156 problems with their numbers on LeetCode. It isn't in the repository, because the statements belong to LeetCode: use them only on your own computer. [How to make the file](https://github.com/vdroid1331/code-dex-problem-service/blob/main/scripts/leetcode/README.md).
+
+`seed:ml` reads `data/ml.json`, with 154 problems of [Deep-ML](https://www.deep-ml.com). It isn't in the repository either: their license only allows educational use, and nothing that earns money. [How to make the file](https://github.com/vdroid1331/code-dex-problem-service/blob/main/scripts/ml/README.md#deep-ml).
 
 Problems keep their ids in an update, so submissions, lists and comments stay. Problems that were changed in the admin panel are left alone.
 
@@ -248,7 +252,8 @@ Then, in that folder:
 unset ATLAS_DB_URL                    # or the shell's value would win over .env
 npm run seed:leetcode -- --dry-run    # check that it names your cluster
 npm run seed:leetcode -- --update     # import, and update what is there
-npm run seed -- --only-new            # sample problems
+npm run seed -- --only-new            # sample problems, and those about machine learning
+npm run seed:ml                       # problems of Deep-ML, if you converted them
 ```
 
 **Let CodeDex use it.** Put the same address into `codedex-infra/.env`, and run `docker compose up --detach`:
@@ -317,8 +322,8 @@ Passwords, tokens, code and the query of an address are not logged. Docker keeps
 
 ## Tests
 
-- `./scripts/test.sh` tests the running system: the gateway, an account from the email to logging out, every role on every protected endpoint, 117 programs with known verdicts, Run, the reference solutions of all sample problems in every language, and a submission during which it kills the evaluator. With `AI_MOCK=true`, it also asks for AI feedback, talks to the interviewer, gets a draft and tests, checks that similar problems are found by their text, and stops the AI service to see that judging goes on.
-- `npm run test:e2e` in CodeDexFrontend uses the running system like a person: it signs up, gets a wrong answer, submits again and solves the problem. It also writes a problem, publishes it as an admin, solves it and looks for all of that in the audit log. It bookmarks, annotates and lists problems, writes posts and comments, and hides a reported one, too. It gets notifications live and by email. It plays a whole contest with a copied solution, from the draft to the ratings and a virtual contest. It does an SQL interview, buys premium with a test payment, and writes a solution with two users at once. With `AI_MOCK=true`, it asks for hints, an explanation and a review, talks to the interviewer, and turns a draft into a problem that is ready to publish. That turns on maintenance for a moment, so don't run it at the same time as `test.sh`.
+- `./scripts/test.sh` tests the running system: the gateway, an account from the email to logging out, every role on every protected endpoint, 127 programs with known verdicts, Run, the reference solutions of all sample problems in every language, and a submission during which it kills the evaluator. With `AI_MOCK=true`, it also asks for AI feedback, talks to the interviewer, gets a draft and tests, checks that similar problems are found by their text, and stops the AI service to see that judging goes on.
+- `npm run test:e2e` in CodeDexFrontend uses the running system like a person: it signs up, gets a wrong answer, submits again and solves the problem. It also writes a problem, publishes it as an admin, solves it and looks for all of that in the audit log. It bookmarks, annotates and lists problems, writes posts and comments, and hides a reported one, too. It gets notifications live and by email. It plays a whole contest with a copied solution, from the draft to the ratings and a virtual contest. It solves a problem about machine learning in PyTorch. It does an SQL interview, buys premium with a test payment, and writes a solution with two users at once. With `AI_MOCK=true`, it asks for hints, an explanation and a review, talks to the interviewer, and turns a draft into a problem that is ready to publish. That turns on maintenance for a moment, so don't run it at the same time as `test.sh`.
 - Both of these create accounts, and only 20 an hour are allowed from one address. Together they need 16, so the second time within an hour can fail.
 - Every repository has a linter: `npm run lint`. All but the frontend also have unit tests: `npm test`.
 
@@ -401,6 +406,10 @@ A solution is a query for PostgreSQL or MySQL, or a function in Python that uses
 ### Problems about files
 
 A solution is a script in Bash. The evaluator saves the input of a test as a file, such as `words.txt`, and compares what the script prints.
+
+### Problems about machine learning
+
+A solution is a function in Python with NumPy, or in PyTorch. The input of a test is JSON, which the code around the solution turns into arrays or tensors, and the answers are compared as numbers with a tolerance. [How they are made](https://github.com/vdroid1331/code-dex-problem-service/blob/main/scripts/ml/README.md).
 
 ### Premium
 
