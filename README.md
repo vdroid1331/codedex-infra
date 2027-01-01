@@ -19,7 +19,7 @@ make up
 
 Then open http://localhost:8080. `make setup` clones the other repositories next to this one and makes a `.env` with new keys. It is safe to run again: it adds what is new and changes nothing else. `make` alone lists all commands. Without `make`, use `./scripts/setup.sh` and `docker compose up --build --detach`.
 
-The first start adds 1,622 problems: 39 samples, 25 of them about databases, 546 about machine learning, language processing, maths and data science, 64 about the design of classes, 30 about the design of systems, and 943 questions without code. It also adds 34 study plans. It downloads and builds the compiler images in the background: the first submission in each language waits for its image.
+The first start adds 1,696 problems: 39 samples, 25 of them about databases, 546 about machine learning, language processing, maths and data science, 64 about the design of classes, 30 about the design of systems, 74 about behavior, and 943 other questions without code. It also adds 35 study plans. It downloads and builds the compiler images in the background: the first submission in each language waits for its image.
 
 If a port is taken, change it in `.env`. All ports are only open to your own computer.
 
@@ -36,15 +36,16 @@ If a port is taken, change it in `.env`. All ports are only open to your own com
 - **Judge** code in twelve languages, each submission in a container of its own, with the verdicts AC, WA, TLE, MLE, RE, CE and IE.
 - **Live progress** over WebSockets, and **Run** with the sample tests or your own input.
 - **Accounts** with email, Google or GitHub, two-factor login, sessions that can be ended, roles and permissions.
-- **Practice**: search and filters, problem of the day, streaks, badges, coins, bookmarks, notes, lists and study plans, as cards with covers. With the imported problems, there are 106: two to start with, three about software and system design, nine for aptitude, logic, language and CS basics, 18 for techniques such as sliding windows, backtracking and union find, 20 about data science, machine learning, language processing and maths, 24 known ones, such as those of LeetCode, NeetCode and Striver, and one for each of 30 companies. Another tab has 33 plans of what companies asked in the last six months, with the topics that was about.
+- **Practice**: search and filters, problem of the day, streaks, badges, coins, bookmarks, notes, lists and study plans, as cards with covers. With the imported problems, there are 107: two to start with, one about behavior, three about software and system design, nine for aptitude, logic, language and CS basics, 18 for techniques such as sliding windows, backtracking and union find, 20 about data science, machine learning, language processing and maths, 24 known ones, such as those of LeetCode, NeetCode and Striver, and one for each of 30 companies. Another tab has 33 plans of what companies asked in the last six months, with the topics that was about.
 - **Machine learning**: 546 problems from linear algebra, A/B tests and regression to language and diffusion models, with formulas, for NumPy and PyTorch. 266 of them are the central idea of a research paper, and 45 are the open course "Build an LLM from Scratch" by TensorTonic.
 - **Software design**: 41 problems such as a parking lot, a game of chess and a rate limiter, and the 23 design patterns, each with an article and a task. Tests check what the methods return, in seven languages. Class diagrams and a checklist are for the design itself.
 - **System design**: 30 questions such as a URL shortener, a chat and a payment system, in seven steps from the requirements to the trade-offs. The estimates are checked, the board is for drawing, and there is a model answer with a diagram. Also as a practice interview of 45 minutes, in which an AI asks.
+- **Behavior and HR**: 74 questions from "Tell me about yourself" to the salary, each with a good and a weak answer, typical mistakes and a checklist. A private bank for your own stories, which you link to the questions they answer.
 - **943 questions** with options, a number or a written answer, about aptitude, logic, language, CS basics, the output of code, system design and behavior. Some have other numbers for each user and day, some have charts. **Timed tests** with marks and a review.
 - **Contests** with frozen standings, ratings, virtual contests and a check for copied code. **Practice interviews** with a score.
 - **Discussions**, votes, reports and moderation. **Notifications** live and by email.
 - **Coding together** in one editor.
-- **AI feedback**: hints, explanations and reviews by a free Gemini model. Off without a key.
+- **AI feedback**: hints, explanations, reviews, and advice on written answers and stories by a free Gemini model. Off without a key.
 - **Admin panel**: write, validate, review and publish problems, users, roles, queues, settings, and an audit log.
 
 ## Tech stack
@@ -409,6 +410,10 @@ An interview about system design has one question. Sending the answer ends it, a
 There are 943 to start with: aptitude, logic, data interpretation, language, operating systems, networks, databases, object-oriented programming, and what a piece of code prints. 155 of them are made by programs, with other numbers for each user and day, so an answer can't be passed on, and practice never runs out. A question can have a chart, which can also be read as a table. The code in questions was run to be sure of what it prints. Five free collections helped: `scripts/questions/LICENSES.md` in the problem service names them.
 
 Another 30 are about the design of systems. Many were adapted from two free collections, which are named below each answer. [How they are made](https://github.com/vdroid1331/code-dex-problem-service/blob/main/scripts/systems/README.md).
+
+And 74 are about behavior, as in a talk with HR. The texts are our own, and the people in them are made up. Four free collections showed which questions are common. [How they are made](https://github.com/vdroid1331/code-dex-problem-service/blob/main/scripts/hr/README.md).
+
+Users can write down their own stories once, at `/stories`, and link them to the questions they answer. Nobody else can read them, also no admin. The AI only gets a story or an answer if its owner asks for feedback, and the page says where it goes.
 
 A timed test has up to 50 questions of a topic, or those of a list, one clock, and marks that can be negative. The answers are saved while it runs. What was right, and why, is only shown at the end.
 
