@@ -19,7 +19,7 @@ make up
 
 Then open http://localhost:8080. `make setup` clones the other repositories next to this one and makes a `.env` with new keys. It is safe to run again: it adds what is new and changes nothing else. `make` alone lists all commands. Without `make`, use `./scripts/setup.sh` and `docker compose up --build --detach`.
 
-The first start adds 1,508 problems: 39 samples, 25 of them about databases, 546 about machine learning, language processing, maths and data science, and 923 questions without code. It also adds 31 study plans. It downloads and builds the compiler images in the background: the first submission in each language waits for its image.
+The first start adds 1,592 problems: 39 samples, 25 of them about databases, 546 about machine learning, language processing, maths and data science, 64 about the design of classes, and 943 questions without code. It also adds 33 study plans. It downloads and builds the compiler images in the background: the first submission in each language waits for its image.
 
 If a port is taken, change it in `.env`. All ports are only open to your own computer.
 
@@ -36,9 +36,10 @@ If a port is taken, change it in `.env`. All ports are only open to your own com
 - **Judge** code in twelve languages, each submission in a container of its own, with the verdicts AC, WA, TLE, MLE, RE, CE and IE.
 - **Live progress** over WebSockets, and **Run** with the sample tests or your own input.
 - **Accounts** with email, Google or GitHub, two-factor login, sessions that can be ended, roles and permissions.
-- **Practice**: search and filters, problem of the day, streaks, badges, coins, bookmarks, notes, lists and study plans, as cards with covers. With the imported problems, there are 103: two to start with, nine for aptitude, logic, language and CS basics, 18 for techniques such as sliding windows, backtracking and union find, 20 about data science, machine learning, language processing and maths, 24 known ones, such as those of LeetCode, NeetCode and Striver, and one for each of 30 companies. Another tab has 33 plans of what companies asked in the last six months, with the topics that was about.
+- **Practice**: search and filters, problem of the day, streaks, badges, coins, bookmarks, notes, lists and study plans, as cards with covers. With the imported problems, there are 105: two to start with, two about software design, nine for aptitude, logic, language and CS basics, 18 for techniques such as sliding windows, backtracking and union find, 20 about data science, machine learning, language processing and maths, 24 known ones, such as those of LeetCode, NeetCode and Striver, and one for each of 30 companies. Another tab has 33 plans of what companies asked in the last six months, with the topics that was about.
 - **Machine learning**: 546 problems from linear algebra, A/B tests and regression to language and diffusion models, with formulas, for NumPy and PyTorch. 266 of them are the central idea of a research paper, and 45 are the open course "Build an LLM from Scratch" by TensorTonic.
-- **923 questions** with options, a number or a written answer, about aptitude, logic, language, CS basics, the output of code, system design and behavior. Some have other numbers for each user and day, some have charts. **Timed tests** with marks and a review.
+- **Software design**: 41 problems such as a parking lot, a game of chess and a rate limiter, and the 23 design patterns, each with an article and a task. Tests check what the methods return, in seven languages. Class diagrams and a checklist are for the design itself.
+- **943 questions** with options, a number or a written answer, about aptitude, logic, language, CS basics, the output of code, system design and behavior. Some have other numbers for each user and day, some have charts. **Timed tests** with marks and a review.
 - **Contests** with frozen standings, ratings, virtual contests and a check for copied code. **Practice interviews** with a score.
 - **Discussions**, votes, reports and moderation. **Notifications** live and by email.
 - **Coding together** in one editor.
@@ -401,7 +402,7 @@ A user chooses a time and how many problems, and gets random ones they haven't s
 3. A right answer shows the explanation. After a wrong one, the user can try again or have the right one shown. Then a right answer counts from the next day on.
 4. For a written answer, the user sees a model answer and ticks what theirs had. It counts as done, not as solved, because nobody checked it. No answer brings coins.
 
-There are 923 to start with: aptitude, logic, data interpretation, language, operating systems, networks, databases, object-oriented programming, and what a piece of code prints. 155 of them are made by programs, with other numbers for each user and day, so an answer can't be passed on, and practice never runs out. A question can have a chart, which can also be read as a table. The code in questions was run to be sure of what it prints. Five free collections helped: `scripts/questions/LICENSES.md` in the problem service names them.
+There are 943 to start with: aptitude, logic, data interpretation, language, operating systems, networks, databases, object-oriented programming, and what a piece of code prints. 155 of them are made by programs, with other numbers for each user and day, so an answer can't be passed on, and practice never runs out. A question can have a chart, which can also be read as a table. The code in questions was run to be sure of what it prints. Five free collections helped: `scripts/questions/LICENSES.md` in the problem service names them.
 
 A timed test has up to 50 questions of a topic, or those of a list, one clock, and marks that can be negative. The answers are saved while it runs. What was right, and why, is only shown at the end.
 
@@ -434,6 +435,10 @@ A solution is a script in Bash. The evaluator saves the input of a test as a fil
 ### Problems about machine learning
 
 A solution is a function in Python with NumPy, or in PyTorch. The input of a test is JSON, which the code around the solution turns into arrays or tensors, and the answers are compared as numbers with a tolerance. [How they are made](https://github.com/vdroid1331/code-dex-problem-service/blob/main/scripts/ml/README.md).
+
+### Problems about design
+
+A solution is a class, and the input of a test has the calls of its methods, one per line. The code around the solution makes the object, calls them, and prints what they return. Which classes somebody chose can't be tested, so a checklist and a class diagram are below the editorial. [How they are made](https://github.com/vdroid1331/code-dex-problem-service/blob/main/scripts/design/README.md).
 
 ### Premium
 
