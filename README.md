@@ -19,7 +19,7 @@ make up
 
 Then open http://localhost:8080. `make setup` clones the other repositories next to this one and makes a `.env` with new keys. It is safe to run again: it adds what is new and changes nothing else. `make` alone lists all commands. Without `make`, use `./scripts/setup.sh` and `docker compose up --build --detach`.
 
-The first start adds 2,009 problems: 39 samples, 25 of them about databases, 593 in Python about machine learning, language processing, maths, data pipelines and applications with language models, 20 about tables for data engineers and analysts, 31 about servers, 64 about the design of classes, 30 about the design of systems, 74 about behavior, and 1,158 other questions without code. It also adds 39 study plans. It downloads and builds the compiler images in the background: the first submission in each language waits for its image.
+The first start adds 2,110 problems: 39 samples, 25 of them about databases, 593 in Python about machine learning, language processing, maths, data pipelines and applications with language models, 20 about tables for data engineers and analysts, 31 about servers, 41 about pages, 64 about the design of classes, 30 about the design of systems, 74 about behavior, and 1,218 other questions without code. It also adds 40 study plans. It downloads and builds the compiler images in the background: the first submission in each language waits for its image.
 
 If a port is taken, change it in `.env`. All ports are only open to your own computer.
 
@@ -36,12 +36,13 @@ If a port is taken, change it in `.env`. All ports are only open to your own com
 - **Judge** code in twelve languages, each submission in a container of its own, with the verdicts AC, WA, TLE, MLE, RE, CE and IE.
 - **Live progress** over WebSockets, and **Run** with the sample tests or your own input.
 - **Accounts** with email, Google or GitHub, two-factor login, sessions that can be ended, roles and permissions.
-- **Practice**: search and filters, problem of the day, streaks, badges, coins, bookmarks, notes, lists and study plans, as cards with covers. With the imported problems, there are 111: two to start with, one about behavior, four for the roles data engineer, data analyst, AI engineer and backend engineer, three about software and system design, nine for aptitude, logic, language and CS basics, 18 for techniques such as sliding windows, backtracking and union find, 20 about data science, machine learning, language processing and maths, 24 known ones, such as those of LeetCode, NeetCode and Striver, and one for each of 30 companies. Another tab has 33 plans of what companies asked in the last six months, with the topics that was about.
+- **Practice**: search and filters, problem of the day, streaks, badges, coins, bookmarks, notes, lists and study plans, as cards with covers. With the imported problems, there are 112: two to start with, one about behavior, five for the roles data engineer, data analyst, AI engineer, backend engineer and frontend engineer, three about software and system design, nine for aptitude, logic, language and CS basics, 18 for techniques such as sliding windows, backtracking and union find, 20 about data science, machine learning, language processing and maths, 24 known ones, such as those of LeetCode, NeetCode and Striver, and one for each of 30 companies. Another tab has 33 plans of what companies asked in the last six months, with the topics that was about.
 - **Machine learning**: 546 problems from linear algebra, A/B tests and regression to language and diffusion models, with formulas, for NumPy and PyTorch. 266 of them are the central idea of a research paper, and 45 are the open course "Build an LLM from Scratch" by TensorTonic.
 - **Software design**: 41 problems such as a parking lot, a game of chess and a rate limiter, and the 23 design patterns, each with an article and a task. Tests check what the methods return, in seven languages. Class diagrams and a checklist are for the design itself.
+- **Pages**: 41 problems in HTML, CSS, JavaScript and React, with a preview and tests that run in your browser, also in the width of a phone.
 - **System design**: 30 questions such as a URL shortener, a chat and a payment system, in seven steps from the requirements to the trade-offs. The estimates are checked, the board is for drawing, and there is a model answer with a diagram. Also as a practice interview of 45 minutes, in which an AI asks.
 - **Behavior and HR**: 74 questions from "Tell me about yourself" to the salary, each with a good and a weak answer, typical mistakes and a checklist. A private bank for your own stories, which you link to the questions they answer.
-- **943 questions** with options, a number or a written answer, about aptitude, logic, language, CS basics, the output of code, system design and behavior. Some have other numbers for each user and day, some have charts. **Timed tests** with marks and a review.
+- **1,218 questions** with options, a number or a written answer, about aptitude, logic, language, CS basics, the output of code, system design and behavior. Some have other numbers for each user and day, some have charts. **Timed tests** with marks and a review.
 - **Contests** with frozen standings, ratings, virtual contests and a check for copied code. **Practice interviews** with a score.
 - **Discussions**, votes, reports and moderation. **Notifications** live and by email.
 - **Coding together** in one editor.
@@ -316,7 +317,7 @@ What they stand for, and what is rare or deletes something:
 | `docker compose exec mongo mongosh codedex_problems` | Opens a database |
 | `docker compose exec redis redis-cli` | Opens Redis |
 | `docker compose run --rm seed` | Adds missing sample problems |
-| `./scripts/test.sh` | Tests the running system |
+| `./scripts/test.sh` | Tests the running system. With `all`, it also judges every reference solution, which takes half an hour more |
 
 ## Logs
 
@@ -338,10 +339,10 @@ Passwords, tokens, code and the query of an address are not logged. Docker keeps
 
 ## Tests
 
-- `./scripts/test.sh` tests the running system: the gateway, an account from the email to logging out, every role on every protected endpoint, 128 programs with known verdicts, Run, the reference solutions of all sample problems in every language, and a submission during which it kills the evaluator. With `AI_MOCK=true`, it also asks for AI feedback, talks to the interviewer, gets a draft and tests, checks that similar problems are found by their text, and stops the AI service to see that judging goes on.
-- `npm run test:e2e` in CodeDexFrontend uses the running system like a person: it signs up, gets a wrong answer, submits again and solves the problem. It also writes a problem, publishes it as an admin, solves it and looks for all of that in the audit log. It bookmarks, annotates and lists problems, writes posts and comments, and hides a reported one, too. It gets notifications live and by email. It plays a whole contest with a copied solution, from the draft to the ratings and a virtual contest. It solves a problem about machine learning in PyTorch. It does an SQL interview, buys premium with a test payment, and writes a solution with two users at once. It designs a system with a drawing, and does an interview about one. With `AI_MOCK=true`, it asks for hints, an explanation and a review, talks to the interviewer, and turns a draft into a problem that is ready to publish. That turns on maintenance for a moment, so don't run it at the same time as `test.sh`, or right before it.
-- Both of these create accounts, and only 20 an hour are allowed from one address. Together they need 16, so the second time within an hour can fail.
-- Every service has a linter and unit tests: `make lint` and `make test` run them all. The frontend has only the linter and the browser tests.
+- `./scripts/test.sh` tests the running system: the gateway, an account from the email to logging out, every role on every protected endpoint, 128 programs with known verdicts, Run, every 20th reference solution of the sample problems (with `all`, every one, as GitHub does once a week, and as you should after a change to the evaluator or the problems), and a submission during which it kills the evaluator. With `AI_MOCK=true`, it also asks for AI feedback, talks to the interviewer, gets a draft and tests, checks that similar problems are found by their text, and stops the AI service to see that judging goes on.
+- `npm run test:e2e` in CodeDexFrontend uses the running system like a person: it signs up, gets a wrong answer, submits again and solves the problem. It also writes a problem, publishes it as an admin, solves it and looks for all of that in the audit log. It bookmarks, annotates and lists problems, writes posts and comments, and hides a reported one, too. It gets notifications live and by email. It plays a whole contest with a copied solution, from the draft to the ratings and a virtual contest. It solves a problem about machine learning in PyTorch. It writes a page, with and without React, and one with a loop that never ends. It does an SQL interview, buys premium with a test payment, and writes a solution with two users at once. It designs a system with a drawing, and does an interview about one. With `AI_MOCK=true`, it asks for hints, an explanation and a review, talks to the interviewer, and turns a draft into a problem that is ready to publish. That turns on maintenance for a moment, so don't run it at the same time as `test.sh`, or right before it.
+- `test.sh` creates an account, and only 20 an hour are allowed from one address. The browser tests forget that count, and make their accounts without the gateway, so they don't wait for it. One test signs up on the pages, like a user.
+- Every service has a linter and unit tests: `make lint` and `make test` run them all. The frontend has only the linter, the browser tests, and `npm run check:pages`: in Chrome, every solution of a problem about a page has to pass its tests, and every typical mistake has to fail.
 
 ## Working on a service
 
@@ -407,7 +408,7 @@ An interview about system design has one question. Sending the answer ends it, a
 4. For a written answer, the user sees a model answer and ticks what theirs had. It counts as done, not as solved, because nobody checked it. No answer brings coins.
 5. A design has seven steps, such as the API and the data. Its estimates are checked as numbers, and the rest is compared like a written answer. The drawing is made on a board of [Excalidraw](https://github.com/excalidraw/excalidraw) and saved with the answer.
 
-There are 1,158 to start with: aptitude, logic, data interpretation, language, operating systems, networks, databases, object-oriented programming, data engineering, data analysis, AI engineering, backend engineering, and what a piece of code prints. 155 of them are made by programs, with other numbers for each user and day, so an answer can't be passed on, and practice never runs out. A question can have a chart, which can also be read as a table. The code in questions was run to be sure of what it prints. Five free collections helped: `scripts/questions/LICENSES.md` in the problem service names them, and nine more that showed which topics backend, data and AI engineers are asked about.
+There are 1,218 to start with: aptitude, logic, data interpretation, language, operating systems, networks, databases, object-oriented programming, data engineering, data analysis, AI engineering, backend engineering, frontend engineering, and what a piece of code prints. 155 of them are made by programs, with other numbers for each user and day, so an answer can't be passed on, and practice never runs out. A question can have a chart, which can also be read as a table. The code in questions was run to be sure of what it prints. Five free collections helped: `scripts/questions/LICENSES.md` in the problem service names them, and nine more that showed which topics backend, data and AI engineers are asked about.
 
 Another 30 are about the design of systems. Many were adapted from two free collections, which are named below each answer. [How they are made](https://github.com/vdroid1331/code-dex-problem-service/blob/main/scripts/systems/README.md).
 
@@ -444,6 +445,12 @@ A solution is a query for PostgreSQL or MySQL, or a function in Python that uses
 ### Problems about servers
 
 A solution is a function `handle(request)` in JavaScript, TypeScript or Python. The code after it starts a real HTTP server on `127.0.0.1` in the sandbox, which has no other network, and sends the requests of the test to it: one by one, or at the same time. A test can also move the clock, look into the SQLite database, and count how often another service was asked. So rate limits, tokens that end, lost updates and payments that come twice are all tested for real. [How they are made](https://github.com/vdroid1331/code-dex-problem-service/blob/main/scripts/backend/README.md).
+
+### Problems about pages
+
+A solution is HTML, CSS and JavaScript, or a React component. Here, the evaluator has nothing to do: the tests run in the user's own browser, and one can see them click. The frame they run in can't read the page around it, its cookies or its storage, and has no network. It gets React and the compiled JSX from CodeDex.
+
+Our server only hears which tests have passed, so somebody could cheat. These problems are for practice: they bring no coins, and aren't in contests, interviews or timed tests. Some were adapted from a free collection. [How they are made](https://github.com/vdroid1331/code-dex-problem-service/blob/main/scripts/frontend/README.md).
 
 ### Problems about files
 
