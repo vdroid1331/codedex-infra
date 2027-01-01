@@ -30,7 +30,16 @@ jobs:
       - run: docker compose run --rm seed
         working-directory: codedex-infra
       # All reference solutions take half an hour: only once a week, or when started by hand
-      - run: scripts/test.sh ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'all' || '' }}
+      # Logs are only for those who are signed in, so a failure also shows its last lines on the page of the run
+      - name: Test the running system
+        shell: bash
+        run: |
+          scripts/test.sh ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'all' || '' }} 2>&1 | tee "$RUNNER_TEMP/test.log" || {
+            lines=$(grep -E '^FAIL' "$RUNNER_TEMP/test.log" | head -n 10; tail -n 15 "$RUNNER_TEMP/test.log")
+            lines=${lines//'%'/%25}
+            echo "::error title=The system test failed::${lines//$'\n'/%0A}"
+            exit 1
+          }
         working-directory: codedex-infra
       - uses: actions/setup-node@v7
         with:
