@@ -133,6 +133,12 @@ try POST assessments '{}'                                401 400 400 400 400 400
 try GET  "assessments/$nothing" ''                       401 404 404 404 404 404
 try POST "assessments/$nothing/end" ''                   401 404 404 404 404 404
 
+try GET  stories ''                                      401 200 200 200 200 200
+try POST stories '{}'                                    401 400 400 400 400 400
+try GET  "stories/$nothing" ''                           401 404 404 404 404 404
+try PUT  "stories/$nothing" '{"title":"x"}'              401 404 404 404 404 404
+try DELETE "stories/$nothing" ''                         401 404 404 404 404 404
+
 try GET  ai/allowance ''                                 401 200 200 200 200 200
 try POST ai/feedback '{}'                                401 400 400 400 400 400
 try GET  "ai/feedback/$nothing" ''                       401 404 404 404 404 404
@@ -211,6 +217,8 @@ direct submission 3001 GET "/internal/users/$nothing/progress"
 direct submission 3001 GET "/internal/contests/$nothing/matches/$nothing"
 direct problem 3000 GET "/internal/problems/$problem/public"
 direct submission 3001 GET "/internal/users/$nothing/interviews/$nothing"
+direct submission 3001 GET "/internal/users/$nothing/attempts/$nothing"
+direct submission 3001 GET "/internal/users/$nothing/stories/$nothing"
 direct submission 3001 GET "/internal/users/$nothing/help?problemId=$problem"
 direct socket 3003 POST /sendPayload
 exit $failed

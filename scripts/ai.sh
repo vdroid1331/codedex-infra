@@ -76,6 +76,20 @@ wait_for "ai/feedback/$rubric" '"score":'
 call ai/allowance | grep -q '"left":3' || fail "the feedback cost another request"
 echo "ok   an interviewer asked questions, and gave feedback at the end"
 
+# Only the owner of a story gets help with it
+story=$(call stories "{\"title\":\"Late $now\",\"situation\":\"We were late.\"}" | field id)
+coached=$(call ai/feedback "{\"kind\":\"story\",\"storyId\":\"$story\"}" | field id)
+wait_for "ai/feedback/$coached" '"improvements":'
+question=$(call problems/a-disagreement-at-work | sed -E 's/.*"_id":"([0-9a-f]{24})",("number":[0-9]+,)?"title".*/\1/')
+answer=$(call attempts "{\"problemId\":\"$question\",\"answer\":{\"type\":\"written\",\"text\":\"We talked. $now\"}}" | field id)
+coached=$(call ai/feedback "{\"kind\":\"answer\",\"attemptId\":\"$answer\"}" | field id)
+wait_for "ai/feedback/$coached" '"improvements":'
+user=$token
+token=$(docker compose exec -T auth node dist/cli.js check-token user "other$now")
+call ai/feedback "{\"kind\":\"story\",\"storyId\":\"$story\"}" | grep -q '"success":false' || fail "the AI read a story of somebody else"
+token=$user
+echo "ok   a story and a written answer got feedback"
+
 # From the text: nothing has the same tag as this one
 # Vectors come in batches of a few problems, every few seconds, and there are hundreds of problems
 wait_for problems/turn-a-linked-list-around/similar '"slug":"tree-floor-by-floor"' 600
