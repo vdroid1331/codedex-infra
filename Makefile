@@ -101,5 +101,5 @@ test: ## Unit tests of every repository, or of one: make test s=codedex-auth-ser
 test-all: ## Tests the running system, in about 4 minutes. With s=all, also every reference solution, in half an hour
 	@"$(INFRA)/scripts/test.sh" $(s)
 
-test-e2e: ## Tests the pages of the running system in a browser. About 4 minutes
+test-e2e: ## Tests the pages of the running system in a browser. About 2 minutes
 	cd "$(ALL)/CodeDexFrontend" && npm run test:e2e
