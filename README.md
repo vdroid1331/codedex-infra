@@ -36,7 +36,7 @@ If a port is taken, change it in `.env`. All ports are only open to your own com
 - **Judge** code in thirteen languages, each submission in a container of its own, with the verdicts AC, WA, TLE, MLE, RE, CE and IE.
 - **Live progress** over WebSockets, and **Run** with the sample tests or your own input.
 - **Accounts** with email, Google or GitHub, two-factor login, sessions that can be ended, roles and permissions.
-- **Practice**: search and filters, problem of the day, streaks, badges, coins, bookmarks, notes, lists and study plans, as cards with covers. With the imported problems, there are 118: two to start with, one about behavior, eleven for the roles SDE intern, SDE 1, SDE 2, data engineer, data analyst, AI engineer, backend engineer, frontend engineer, ML engineer, forward deployed engineer and mobile engineer, three about software and system design, nine for aptitude, logic, language and CS basics, 18 for techniques such as sliding windows, backtracking and union find, 20 about data science, machine learning, language processing and maths, 24 known ones, such as those of LeetCode, NeetCode and Striver, and one for each of 30 companies. Another tab has 33 plans of what companies asked in the last six months, with the topics that was about.
+- **Practice**: search and filters, problem of the day, streaks, badges, coins, bookmarks, notes, lists and study plans, as cards with covers. With the imported problems, there are 151: two to start with, one about behavior, 33 for all rounds of an interview, eleven for the roles SDE intern, SDE 1, SDE 2, data engineer, data analyst, AI engineer, backend engineer, frontend engineer, ML engineer, forward deployed engineer and mobile engineer, three about software and system design, nine for aptitude, logic, language and CS basics, 18 for techniques such as sliding windows, backtracking and union find, 20 about data science, machine learning, language processing and maths, 24 known ones, such as those of LeetCode, NeetCode and Striver, and one for each of 30 companies. Another tab has 33 plans of what companies asked in the last six months, with the topics that was about.
 - **Machine learning**: 546 problems from linear algebra, A/B tests and regression to language and diffusion models, with formulas, for NumPy and PyTorch. 266 of them are the central idea of a research paper, and 45 are the open course "Build an LLM from Scratch" by TensorTonic.
 - **Software design**: 41 problems such as a parking lot, a game of chess and a rate limiter, and the 23 design patterns, each with an article and a task. Tests check what the methods return, in eight languages. Class diagrams and a checklist are for the design itself.
 - **Mobile apps**: 24 problems such as an outbox for work without a connection, a list that makes only the rows that can be seen, and links into an app. Written in Kotlin or any of the seven other languages. An emulator isn't needed.
@@ -48,6 +48,7 @@ If a port is taken, change it in `.env`. All ports are only open to your own com
 - **Behavior and HR**: 74 questions from "Tell me about yourself" to the salary, each with a good and a weak answer, typical mistakes and a checklist. A private bank for your own stories, which you link to the questions they answer.
 - **1,615 questions** with options, a number or a written answer, about aptitude, logic, language, CS basics, the output of code, system design and behavior. Some have other numbers for each user and day, some have charts. **Timed tests** with marks and a review.
 - **Contests** with frozen standings, ratings, virtual contests and a check for copied code. **Practice interviews** with a score.
+- **Interview loops**: 31, each with all rounds and a report at the end. 11 are for roles, two are for a weekend and for campus placements, and 18 are for companies such as Amazon, Google and TCS, as candidates have reported them, with sources. None of them is official.
 - **Discussions**, votes, reports and moderation. **Notifications** live and by email.
 - **Coding together** in one editor.
 - **AI feedback**: hints, explanations, reviews, and advice on written answers and stories by a free Gemini model. Off without a key.
@@ -405,6 +406,14 @@ Accepted submissions make streaks and badges, visits, daily problems and contest
 A user chooses a time and how many problems, and gets random ones they haven't solved, without hints or editorials. After the end, a score says how it went. The submission service has the clock, and the problem service chooses the problems.
 
 An interview about system design has one question. Sending the answer ends it, and then the model answer and a checklist are there instead of a score.
+
+Interviews can also be about the user, with questions to answer in writing, or about pages for the browser.
+
+### Interview loops
+
+`/loops` has all rounds of an interview, for a role or a company: for example a test, code, design and a talk. Rounds come in order, but each can be on another day, or be skipped. At the end, a report says how each round went, which one to work on first, and with which study plan.
+
+What companies ask isn't public, so their loops come from reports of candidates. Each page links its sources and says when they were read. One loop in 30 days is free, those of companies need premium.
 
 ### Questions and timed tests
 
