@@ -19,7 +19,7 @@ make up
 
 Then open http://localhost:8080. `make setup` clones the other repositories next to this one and makes a `.env` with new keys. It is safe to run again: it adds what is new and changes nothing else. `make` alone lists all commands. Without `make`, use `./scripts/setup.sh` and `docker compose up --build --detach`.
 
-The first start adds 1,592 problems: 39 samples, 25 of them about databases, 546 about machine learning, language processing, maths and data science, 64 about the design of classes, and 943 questions without code. It also adds 33 study plans. It downloads and builds the compiler images in the background: the first submission in each language waits for its image.
+The first start adds 1,622 problems: 39 samples, 25 of them about databases, 546 about machine learning, language processing, maths and data science, 64 about the design of classes, 30 about the design of systems, and 943 questions without code. It also adds 34 study plans. It downloads and builds the compiler images in the background: the first submission in each language waits for its image.
 
 If a port is taken, change it in `.env`. All ports are only open to your own computer.
 
@@ -36,9 +36,10 @@ If a port is taken, change it in `.env`. All ports are only open to your own com
 - **Judge** code in twelve languages, each submission in a container of its own, with the verdicts AC, WA, TLE, MLE, RE, CE and IE.
 - **Live progress** over WebSockets, and **Run** with the sample tests or your own input.
 - **Accounts** with email, Google or GitHub, two-factor login, sessions that can be ended, roles and permissions.
-- **Practice**: search and filters, problem of the day, streaks, badges, coins, bookmarks, notes, lists and study plans, as cards with covers. With the imported problems, there are 105: two to start with, two about software design, nine for aptitude, logic, language and CS basics, 18 for techniques such as sliding windows, backtracking and union find, 20 about data science, machine learning, language processing and maths, 24 known ones, such as those of LeetCode, NeetCode and Striver, and one for each of 30 companies. Another tab has 33 plans of what companies asked in the last six months, with the topics that was about.
+- **Practice**: search and filters, problem of the day, streaks, badges, coins, bookmarks, notes, lists and study plans, as cards with covers. With the imported problems, there are 106: two to start with, three about software and system design, nine for aptitude, logic, language and CS basics, 18 for techniques such as sliding windows, backtracking and union find, 20 about data science, machine learning, language processing and maths, 24 known ones, such as those of LeetCode, NeetCode and Striver, and one for each of 30 companies. Another tab has 33 plans of what companies asked in the last six months, with the topics that was about.
 - **Machine learning**: 546 problems from linear algebra, A/B tests and regression to language and diffusion models, with formulas, for NumPy and PyTorch. 266 of them are the central idea of a research paper, and 45 are the open course "Build an LLM from Scratch" by TensorTonic.
 - **Software design**: 41 problems such as a parking lot, a game of chess and a rate limiter, and the 23 design patterns, each with an article and a task. Tests check what the methods return, in seven languages. Class diagrams and a checklist are for the design itself.
+- **System design**: 30 questions such as a URL shortener, a chat and a payment system, in seven steps from the requirements to the trade-offs. The estimates are checked, the board is for drawing, and there is a model answer with a diagram. Also as a practice interview of 45 minutes, in which an AI asks.
 - **943 questions** with options, a number or a written answer, about aptitude, logic, language, CS basics, the output of code, system design and behavior. Some have other numbers for each user and day, some have charts. **Timed tests** with marks and a review.
 - **Contests** with frozen standings, ratings, virtual contests and a check for copied code. **Practice interviews** with a score.
 - **Discussions**, votes, reports and moderation. **Notifications** live and by email.
@@ -337,7 +338,7 @@ Passwords, tokens, code and the query of an address are not logged. Docker keeps
 ## Tests
 
 - `./scripts/test.sh` tests the running system: the gateway, an account from the email to logging out, every role on every protected endpoint, 127 programs with known verdicts, Run, the reference solutions of all sample problems in every language, and a submission during which it kills the evaluator. With `AI_MOCK=true`, it also asks for AI feedback, talks to the interviewer, gets a draft and tests, checks that similar problems are found by their text, and stops the AI service to see that judging goes on.
-- `npm run test:e2e` in CodeDexFrontend uses the running system like a person: it signs up, gets a wrong answer, submits again and solves the problem. It also writes a problem, publishes it as an admin, solves it and looks for all of that in the audit log. It bookmarks, annotates and lists problems, writes posts and comments, and hides a reported one, too. It gets notifications live and by email. It plays a whole contest with a copied solution, from the draft to the ratings and a virtual contest. It solves a problem about machine learning in PyTorch. It does an SQL interview, buys premium with a test payment, and writes a solution with two users at once. With `AI_MOCK=true`, it asks for hints, an explanation and a review, talks to the interviewer, and turns a draft into a problem that is ready to publish. That turns on maintenance for a moment, so don't run it at the same time as `test.sh`, or right before it.
+- `npm run test:e2e` in CodeDexFrontend uses the running system like a person: it signs up, gets a wrong answer, submits again and solves the problem. It also writes a problem, publishes it as an admin, solves it and looks for all of that in the audit log. It bookmarks, annotates and lists problems, writes posts and comments, and hides a reported one, too. It gets notifications live and by email. It plays a whole contest with a copied solution, from the draft to the ratings and a virtual contest. It solves a problem about machine learning in PyTorch. It does an SQL interview, buys premium with a test payment, and writes a solution with two users at once. It designs a system with a drawing, and does an interview about one. With `AI_MOCK=true`, it asks for hints, an explanation and a review, talks to the interviewer, and turns a draft into a problem that is ready to publish. That turns on maintenance for a moment, so don't run it at the same time as `test.sh`, or right before it.
 - Both of these create accounts, and only 20 an hour are allowed from one address. Together they need 16, so the second time within an hour can fail.
 - Every service has a linter and unit tests: `make lint` and `make test` run them all. The frontend has only the linter and the browser tests.
 
@@ -395,14 +396,19 @@ Accepted submissions make streaks and badges, visits, daily problems and contest
 
 A user chooses a time and how many problems, and gets random ones they haven't solved, without hints or editorials. After the end, a score says how it went. The submission service has the clock, and the problem service chooses the problems.
 
+An interview about system design has one question. Sending the answer ends it, and then the model answer and a checklist are there instead of a score.
+
 ### Questions and timed tests
 
 1. Not every problem is code. A question has options, a number or a written answer, and otherwise all that problems have: lists, notes, comments, search and versions.
 2. The browser gets the options in an order of its own for each user, and never what is right. The submission service takes the answer, and asks the problem service whether it is right.
 3. A right answer shows the explanation. After a wrong one, the user can try again or have the right one shown. Then a right answer counts from the next day on.
 4. For a written answer, the user sees a model answer and ticks what theirs had. It counts as done, not as solved, because nobody checked it. No answer brings coins.
+5. A design has seven steps, such as the API and the data. Its estimates are checked as numbers, and the rest is compared like a written answer. The drawing is made on a board of [Excalidraw](https://github.com/excalidraw/excalidraw) and saved with the answer.
 
 There are 943 to start with: aptitude, logic, data interpretation, language, operating systems, networks, databases, object-oriented programming, and what a piece of code prints. 155 of them are made by programs, with other numbers for each user and day, so an answer can't be passed on, and practice never runs out. A question can have a chart, which can also be read as a table. The code in questions was run to be sure of what it prints. Five free collections helped: `scripts/questions/LICENSES.md` in the problem service names them.
+
+Another 30 are about the design of systems. Many were adapted from two free collections, which are named below each answer. [How they are made](https://github.com/vdroid1331/code-dex-problem-service/blob/main/scripts/systems/README.md).
 
 A timed test has up to 50 questions of a topic, or those of a list, one clock, and marks that can be negative. The answers are saved while it runs. What was right, and why, is only shown at the end.
 
@@ -412,7 +418,7 @@ A timed test has up to 50 questions of a topic, or those of a list, one clock, a
 2. If the same question was asked before, the saved answer is used. Otherwise it goes into `AIQueue`, because the free limits of the models are small.
 3. A Gemini model answers. If its limit is used up, a second one does. The answer goes to the browser over the Redis pub/sub channel `ai:result`.
 
-Tests alone decide about code, and the AI service can't change a verdict. Nothing waits for it. It never sees hidden tests, and gives no help in a contest or an interview. In a practice interview, it can play the interviewer, who asks questions but gives nothing away.
+Tests alone decide about code, and the AI service can't change a verdict. Nothing waits for it. It never sees hidden tests, and gives no help in a contest or an interview. In a practice interview, it can play the interviewer, who asks questions but gives nothing away. About system design, it gets what was written, and the names and arrows of the drawing as text.
 
 In the admin panel, it also suggests tests, drafts problems and compares solutions that look alike. The expected outputs of tests always come from a reference solution that the evaluator runs, a draft needs accepted solutions and a person to be published, and only a person decides about a match.
 
