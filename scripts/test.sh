@@ -37,6 +37,9 @@ expect 200 "/api/v1/problems/solved-counts/000000000000000000000000"
 expect 200 "/api/v1/activity/000000000000000000000000"
 expect 200 /api/v1/daily
 expect 200 "/api/v1/lists?kind=curated"
+expect 200 "/api/v1/loops?role=SDE%201"
+expect 200 /api/v1/loops/sde-1
+expect 404 /api/v1/loops/nothing
 expect 200 /api/v1/posts
 expect 200 /api/v1/posts/companies
 expect 200 /api/v1/problems/tags/counts
@@ -49,6 +52,7 @@ expect 200 /api/v1/problems/companies
 expect 200 /api/v1/billing
 expect 401 /api/v1/billing/orders
 expect 401 /api/v1/interviews
+expect 401 /api/v1/loop-runs
 expect 401 /api/v1/attempts
 expect 401 /api/v1/assessments
 expect 200 '/api/v1/problems/tags/counts?kind=choice'
