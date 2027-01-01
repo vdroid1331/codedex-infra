@@ -56,6 +56,7 @@ expect 404 /api/v1/ratings/000000000000000000000000
 expect 404 /api/v1/lists/000000000000000000000000
 expect 404 /api/v1/users/by-name/no-such-user
 expect 401 /api/v1/runs/00000000-0000-0000-0000-000000000000
+expect 401 /api/v1/project-runs/00000000-0000-0000-0000-000000000000
 expect 200 "/socket.io/?EIO=4&transport=polling"
 
 echo

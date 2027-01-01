@@ -61,6 +61,8 @@ jobs:
             failed=1
           }
           npm run test:e2e || failed=1
+          # The images are there by now
+          (cd ../code-dex-evaluator-service && npm ci && npm run check:projects) || failed=1
           exit $failed
         working-directory: CodeDexFrontend
       - if: failure()
