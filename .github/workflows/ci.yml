@@ -27,7 +27,8 @@ jobs:
         working-directory: codedex-infra/mock-payments
       - run: docker compose up --build --detach --wait --wait-timeout 300 gateway evaluator
         working-directory: codedex-infra
-      - run: docker compose run --rm seed
+      - id: seed
+        run: docker compose run --rm seed
         working-directory: codedex-infra
       # All reference solutions take half an hour: only once a week, or when started by hand
       # Logs are only for those who are signed in, so a failure also shows its last lines on the page of the run
@@ -41,12 +42,26 @@ jobs:
             exit 1
           }
         working-directory: codedex-infra
+      # Also if the step before has failed, or one mistake would hide the next
       - uses: actions/setup-node@v7
+        if: ${{ !cancelled() && steps.seed.outcome == 'success' }}
         with:
           node-version: 24
+      # The problems about pages come from the problem service, which needs its packages for that
       - name: Test the problems about pages, and CodeDex itself, in a browser
-        # The problems about pages come from the problem service, which needs its packages for that
-        run: npm ci --prefix ../code-dex-problem-service && npm ci && npm run check:pages && npm run test:e2e
+        if: ${{ !cancelled() && steps.seed.outcome == 'success' }}
+        shell: bash
+        run: |
+          npm ci --prefix ../code-dex-problem-service && npm ci || exit 1
+          failed=0
+          npm run check:pages 2>&1 | tee "$RUNNER_TEMP/pages.log" || {
+            lines=$(grep -vE '^ok ' "$RUNNER_TEMP/pages.log" | tail -n 25)
+            lines=${lines//'%'/%25}
+            echo "::error title=The check of the pages failed::${lines//$'\n'/%0A}"
+            failed=1
+          }
+          npm run test:e2e || failed=1
+          exit $failed
         working-directory: CodeDexFrontend
       - if: failure()
         run: docker compose logs --tail 200
