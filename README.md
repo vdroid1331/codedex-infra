@@ -317,7 +317,7 @@ What they stand for, and what is rare or deletes something:
 | `docker compose exec mongo mongosh codedex_problems` | Opens a database |
 | `docker compose exec redis redis-cli` | Opens Redis |
 | `docker compose run --rm seed` | Adds missing sample problems |
-| `./scripts/test.sh` | Tests the running system |
+| `./scripts/test.sh` | Tests the running system. With `all`, it also judges every reference solution, which takes half an hour more |
 
 ## Logs
 
@@ -339,7 +339,7 @@ Passwords, tokens, code and the query of an address are not logged. Docker keeps
 
 ## Tests
 
-- `./scripts/test.sh` tests the running system: the gateway, an account from the email to logging out, every role on every protected endpoint, 128 programs with known verdicts, Run, the reference solutions of all sample problems in every language, and a submission during which it kills the evaluator. With `AI_MOCK=true`, it also asks for AI feedback, talks to the interviewer, gets a draft and tests, checks that similar problems are found by their text, and stops the AI service to see that judging goes on.
+- `./scripts/test.sh` tests the running system: the gateway, an account from the email to logging out, every role on every protected endpoint, 128 programs with known verdicts, Run, every 20th reference solution of the sample problems (with `all`, every one, as GitHub does once a week, and as you should after a change to the evaluator or the problems), and a submission during which it kills the evaluator. With `AI_MOCK=true`, it also asks for AI feedback, talks to the interviewer, gets a draft and tests, checks that similar problems are found by their text, and stops the AI service to see that judging goes on.
 - `npm run test:e2e` in CodeDexFrontend uses the running system like a person: it signs up, gets a wrong answer, submits again and solves the problem. It also writes a problem, publishes it as an admin, solves it and looks for all of that in the audit log. It bookmarks, annotates and lists problems, writes posts and comments, and hides a reported one, too. It gets notifications live and by email. It plays a whole contest with a copied solution, from the draft to the ratings and a virtual contest. It solves a problem about machine learning in PyTorch. It writes a page, with and without React, and one with a loop that never ends. It does an SQL interview, buys premium with a test payment, and writes a solution with two users at once. It designs a system with a drawing, and does an interview about one. With `AI_MOCK=true`, it asks for hints, an explanation and a review, talks to the interviewer, and turns a draft into a problem that is ready to publish. That turns on maintenance for a moment, so don't run it at the same time as `test.sh`, or right before it.
 - Both of these create accounts, and only 20 an hour are allowed from one address. Together they need 16, so the second time within an hour can fail.
 - Every service has a linter and unit tests: `make lint` and `make test` run them all. The frontend has only the linter, the browser tests, and `npm run check:pages`: in Chrome, every solution of a problem about a page has to pass its tests, and every typical mistake has to fail.

@@ -1,7 +1,9 @@
 #!/bin/sh
 # Tests the running system from outside: docker compose up --build --wait
+# Usage: test.sh [all]. Without "all", it only judges every 20th reference solution, which saves half an hour.
 set -eu
 cd "$(dirname "$0")/.."
+what=${1:-some}
 
 base="http://localhost:$(docker compose port gateway 8080 | sed 's/.*://')"
 
@@ -83,10 +85,13 @@ docker compose exec -T -e CHECK_TOKEN submission node scripts/runs.js
 
 echo
 echo "Reference solutions of the seeded problems"
+# Each run on GitHub takes other ones, so that all have their turn
+shares="$((${GITHUB_RUN_NUMBER:-0} % 20 + 1))/20"
+[ "$what" != all ] || shares="1/5 2/5 3/5 4/5 5/5"
 wrong=
-for part in 1 2 3 4 5; do
+for share in $shares; do
     new_token
-    docker compose exec -T -e CHECK_TOKEN problem node scripts/checkSeed.js $part/5 || wrong="$wrong $part/5"
+    docker compose exec -T -e CHECK_TOKEN problem node scripts/checkSeed.js "$share" || wrong="$wrong $share"
 done
 if [ "$wrong" ]; then echo "FAIL Reference solutions, in part$wrong"; exit 1; fi
 

@@ -5,6 +5,8 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: "30 20 * * 6" # Sundays at 2:00 in India
 permissions:
   contents: read
 jobs:
@@ -27,7 +29,8 @@ jobs:
         working-directory: codedex-infra
       - run: docker compose run --rm seed
         working-directory: codedex-infra
-      - run: scripts/test.sh
+      # All reference solutions take half an hour: only once a week, or when started by hand
+      - run: scripts/test.sh ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'all' || '' }}
         working-directory: codedex-infra
       - uses: actions/setup-node@v7
         with:
