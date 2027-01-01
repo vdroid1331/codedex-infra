@@ -45,7 +45,8 @@ jobs:
         with:
           node-version: 24
       - name: Test the problems about pages, and CodeDex itself, in a browser
-        run: npm ci && npm run check:pages && npm run test:e2e
+        # The problems about pages come from the problem service, which needs its packages for that
+        run: npm ci --prefix ../code-dex-problem-service && npm ci && npm run check:pages && npm run test:e2e
         working-directory: CodeDexFrontend
       - if: failure()
         run: docker compose logs --tail 200
