@@ -395,7 +395,7 @@ Accepted submissions make streaks and badges, visits, daily problems and contest
 
 ### Contests
 
-1. A problem is reserved instead of published, so that nobody knows it. An admin puts it into a contest with a start, a length and points.
+1. A problem is reserved instead of published, so that nobody knows it. It gets its number when the contest is over. An admin puts it into a contest with a start, a length and points.
 2. Users register, and solve the problems when the contest starts. The standings change with every verdict, and can be frozen for the last minutes.
 3. After the end, the problems become public and all solutions are compared with each other. An admin looks at pairs that are alike, and can disqualify users.
 4. The admin updates the ratings. From then on, anyone can do the contest again as a virtual one, against the standings of that time.
