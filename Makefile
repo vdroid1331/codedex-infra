@@ -46,6 +46,7 @@ update: ## Pulls every repository, and starts the new versions
 	@for folder in "$(ALL)"/*/; do if [ -d "$$folder/.git" ]; then echo "$$(basename "$$folder")"; git -C "$$folder" pull --ff-only || exit 1; fi; done
 	@"$(INFRA)/scripts/setup.sh"
 	$(COMPOSE) up --build --detach
+	$(COMPOSE) restart gateway # reads its settings only when it starts
 
 admin: ## Makes a user a super admin: make admin email=you@example.com
 	$(call need,email,you@example.com)
