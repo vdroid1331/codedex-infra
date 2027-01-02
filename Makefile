@@ -92,6 +92,9 @@ backup: ## Saves the databases in Docker to codedex-infra/backups. Not those in 
 	else echo "FAIL $$file is not complete"; exit 1; fi
 
 #@ Checks
+secrets: ## Looks for passwords and keys in everything that git tracks, and only says where
+	@"$(INFRA)/scripts/secrets.sh"
+
 lint: ## Checks the style of every repository, or of one: make lint s=CodeDexFrontend
 	@"$(INFRA)/scripts/unit.sh" lint $(s)
 

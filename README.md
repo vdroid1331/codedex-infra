@@ -297,6 +297,7 @@ The [free cluster](https://www.mongodb.com/docs/atlas/reference/free-shared-limi
 | `make restart s=auth`, `make stop`, `make down` | The data always stays |
 | `make update` | Pulls every repository and starts the new versions |
 | `make admin email=you@example.com` | Makes a user a super admin |
+| `make secrets` | Looks for passwords and keys in what git tracks |
 | `make seed` | Adds missing samples and study plans |
 | `make company-plans` | Downloads the newest lists of what companies asked, and updates those plans in the app. The new `recent.json` is worth a commit |
 | `make seed-leetcode`, `make seed-ml`, `make seed-again` | Say which database they would change, and ask before they write |
@@ -340,7 +341,7 @@ Only errors:
 docker compose logs --no-log-prefix | grep -E '"level":"(error|fatal)"'
 ```
 
-Passwords, tokens, code and the query of an address are not logged. Docker keeps at most 30 MB per container. `LOG_LEVEL=debug` shows more when a service runs outside of Docker. There is no central place to search logs, and there are no metrics yet.
+Passwords, tokens, code and the query of an address are not logged. Each line also goes through a filter that replaces them with `[hidden]`, if an error has one in its text. `make secrets` looks for passwords and keys in everything that git tracks and only says where they are, also in the full test on GitHub, where the keys of a run are shown as `***`. The values in `.env` are never printed: to see which are set, run `cut -d= -f1 .env`. Docker keeps at most 30 MB per container. `LOG_LEVEL=debug` shows more when a service runs outside of Docker. There is no central place to search logs, and there are no metrics yet.
 
 ## Tests
 
