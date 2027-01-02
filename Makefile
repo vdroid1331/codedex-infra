@@ -12,7 +12,7 @@ need = @[ -n "$($(1))" ] || { echo "Usage: make $@ $(1)=$(2)"; exit 1; }
 
 .DEFAULT_GOAL := help
 .PHONY: help setup up down stop restart logs errors status update admin mongo redis \
-	seed seed-again seed-leetcode seed-ml company-plans images backup lint test test-all test-e2e
+	seed-all seed-status backup-atlas secrets seed seed-again seed-leetcode seed-ml company-plans images backup lint test test-all test-e2e
 
 help: ## Lists the commands
 	@awk -F ':.*## ' '/^#@/ { printf "\n%s\n", substr($$0, 4) } /^[a-z0-9-]+:.*## / { printf "  make %-15s %s\n", $$1, $$2 }' "$(INFRA)/Makefile"
@@ -53,6 +53,12 @@ admin: ## Makes a user a super admin: make admin email=you@example.com
 	$(COMPOSE) exec auth node dist/cli.js roles "$(email)" super-admin
 
 #@ Data
+seed-all: ## Imports and updates everything in the app: our problems, LeetCode, Deep-ML, plans, pictures. Asks first
+	@"$(INFRA)/scripts/seed-all.sh"
+
+seed-status: ## How much of everything that can be imported is in the app
+	@$(COMPOSE) --progress quiet run --rm --no-TTY problem node scripts/status.js
+
 seed: ## Adds missing samples, machine learning problems and study plans to the app
 	$(COMPOSE) run --rm seed
 
@@ -91,6 +97,9 @@ backup: ## Saves the databases in Docker to codedex-infra/backups. Not those in 
 	@file="$(INFRA)/backups/$$(date +%Y-%m-%d-%H%M%S).gz"; umask 077; \
 	if $(COMPOSE) exec -T mongo mongodump --quiet --archive --gzip > "$$file"; then echo "Saved $$file"; \
 	else echo "FAIL $$file is not complete"; exit 1; fi
+
+backup-atlas: ## Saves the databases in Atlas to codedex-infra/backups
+	@"$(INFRA)/scripts/backup-atlas.sh"
 
 #@ Checks
 secrets: ## Looks for passwords and keys in everything that git tracks, and only says where

@@ -215,7 +215,9 @@ All of them are in `.env`, which `setup.sh` makes and Git ignores. After a chang
 
 ## Problems and seeding
 
-The sample problems are added by themselves. To do it by hand, or to add thousands more, use the problem service. It needs Node.js 24:
+The sample problems are added by themselves. **`make seed-all` imports everything else**, in Docker or in Atlas, whichever the app uses, and `make seed-status` says what is there.
+
+For single steps, use the problem service. It needs Node.js 24:
 
 ```bash
 cd ../code-dex-problem-service
@@ -234,6 +236,7 @@ npm run plans:recent                             # downloads what companies aske
 npm run seed:leetcode -- --update                # also gives older imports new tests and languages
 npm run seed:leetcode -- --difficulty easy --limit 50
 npm run seed:ml                                  # problems of Deep-ML, if you converted them
+npm run seed:status                              # how much of all this is there
 npm run images:leetcode                          # downloads the images of the statements
 ```
 
@@ -275,7 +278,7 @@ PROBLEM_DB_URL='mongodb+srv://user:password@cluster0.example.mongodb.net/codedex
 
 `AUTH_DB_URL`, `SUBMISSION_DB_URL` and `AI_DB_URL` work in the same way. Each needs **another database name**. The databases aren't copied: a problem has another id in each of them, so submissions and lists that belong to the problems in Docker don't fit those in Atlas. Decide before you use it for real, or start with empty ones.
 
-**Back it up and restore it**, with the [database tools](https://www.mongodb.com/docs/database-tools/):
+**Back it up** with `make backup-atlas`, which needs nothing but Docker. Or do it by hand, and **restore it**, with the [database tools](https://www.mongodb.com/docs/database-tools/):
 
 ```bash
 export ATLAS_DB_URL='mongodb+srv://...'   # the address from .env. Without it, these use a database on your computer
@@ -283,7 +286,7 @@ mongodump --uri "$ATLAS_DB_URL" --archive=backup.gz --gzip
 mongorestore --uri "$ATLAS_DB_URL" --archive=backup.gz --gzip --drop   # replaces what is there
 ```
 
-The [free cluster](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) has 0.5 GB. All 4,156 imported problems and the samples need about 215 MB of it. It is paused after 30 days without a connection.
+The [free cluster](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) has 0.5 GB. Everything that `make seed-all` imports needs about 240 MB of it. It is paused after 30 days without a connection.
 
 ## Commands
 
@@ -298,12 +301,15 @@ The [free cluster](https://www.mongodb.com/docs/atlas/reference/free-shared-limi
 | `make update` | Pulls every repository and starts the new versions |
 | `make admin email=you@example.com` | Makes a user a super admin |
 | `make secrets` | Looks for passwords and keys in what git tracks |
+| `make seed-all` | Imports and updates everything in the database of the app: our own problems, those of LeetCode and Deep-ML if their files are in `data`, all study plans and the pictures. Shows first what is there, and asks |
+| `make seed-status` | How much of all that is in the app |
 | `make seed` | Adds missing samples and study plans |
 | `make company-plans` | Downloads the newest lists of what companies asked, and updates those plans in the app. The new `recent.json` is worth a commit |
 | `make seed-leetcode`, `make seed-ml`, `make seed-again` | Say which database they would change, and ask before they write |
 | `make images` | Downloads the pictures of the statements |
 | `make mongo db=codedex_auth`, `make redis` | Opens a database |
 | `make backup` | Saves the databases in Docker to `backups/`, which Git ignores. It holds accounts, so keep it to yourself |
+| `make backup-atlas` | The same for the databases in Atlas that `.env` names |
 | `make lint`, `make test`, `make test s=codedex-auth-service` | All repositories, or one. The tests get their own empty databases |
 | `make test-all`, `make test-e2e` | Tests the running system. Not both at the same time |
 
